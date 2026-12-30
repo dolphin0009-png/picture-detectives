@@ -32,16 +32,17 @@ input{width:100%;height:56px;border:3px solid var(--ink);border-radius:12px;text
 .o button[aria-pressed=true]{background:#ffd9d2;border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
 .o button i{position:absolute;right:3px;top:3px;min-width:26px;height:26px;border-radius:13px;background:var(--hot);color:#fff;font-style:normal;line-height:26px;text-align:center}
 .o button.x{opacity:.22}
-.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.c5{grid-template-columns:repeat(5,minmax(0,1fr))}.c6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.c5{grid-template-columns:repeat(5,minmax(0,1fr))}.c8{grid-template-columns:repeat(8,minmax(0,1fr))}.c6{grid-template-columns:repeat(6,minmax(0,1fr))}
 .town{position:relative;margin-top:10px;border:4px solid var(--ink);border-radius:8px;overflow:hidden}.town .o{position:absolute;inset:0;gap:0;margin:0;grid-auto-rows:1fr}
 .town .o button{background:none;border:0;border-radius:0;min-height:0}.town .o button[aria-pressed=true]{background:#d92f3a55;box-shadow:inset 0 0 0 4px var(--hot)}
 .map{border-radius:10px}.msg{font-weight:600;min-height:27px;margin:10px 0 0}.hint{border-top:1px solid #1d1a2b30;padding-top:8px}
-.got{display:flex;justify-content:center;gap:8px;font:44px/1 "Do Hyeon",sans-serif;margin-top:8px}.got span{width:52px;height:60px;line-height:60px;text-align:center;border:3px solid var(--ink);border-radius:10px;background:#fff6d6}
+.wall{max-width:250px;margin:10px auto 0;background:#7a4a2a;padding:8px;border-radius:10px}.wall button{aspect-ratio:1;background:#f3dfb6}.got{display:flex;justify-content:center;gap:8px;font:44px/1 "Do Hyeon",sans-serif;margin-top:8px}.got span{width:52px;height:60px;line-height:60px;text-align:center;border:3px solid var(--ink);border-radius:10px;background:#fff6d6}
 .ok{background:var(--hot);color:#fff}.ok .go{background:#fff;color:var(--ink)}
 ol{padding-left:22px;margin:8px 0}li{margin:5px 0}
 </style></head><body><main id="m"></main>
 <script>
-// 문제 만들기. 같은 방 번호면 모든 폰에서 똑같은 문제가 나온다(서버 없음). 방 번호 5자리 = 사건(1~3) + 사람 수(1~6) + 세 자리
+
+// 문제 만들기. 같은 방 번호면 모든 폰에서 똑같은 문제가 나온다(서버 없음). 방 번호 5자리 = 사건(가족 1~3, 대학생 4~6) + 사람 수(1~6) + 세 자리
 // 장마다 items(증거)가 6개 이상이고, i번째 증거는 (i % 사람 수)번째 사람의 폰에만 보인다
 const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const range = n => [...Array(n).keys()];
@@ -55,9 +56,9 @@ const BOX = [['빨강', '#d92f3a'], ['파랑', '#2f6fd0'], ['노랑', '#f5c518']
 const FEAT = { hat: 3, hair: 3, glasses: 2, scarf: 3, bag: 2, mus: 2 }, DIR = ['북', '동', '남', '서'], STEP = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
 function gen(code) {
-  const k = Math.floor(code / 10000) - 1, n = Math.floor(code / 1000) % 10, r = rng(code * 7919), ri = m => Math.floor(r() * m);
+  const k = (Math.floor(code / 10000) - 1) % 3, hard = code >= 40000, n = Math.floor(code / 1000) % 10, r = rng(code * 7919), ri = m => Math.floor(r() * m);
   const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = ri(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  return { code, k, n, ch: [[clocks, blackout, film], [wires, strips, scales], [lineup, bags, town]][k].map(f => { const c = f(); c.items = mix(c.items); if (f === wires) c.items.sort((a, b) => a.page - b.page); return c; }) };
+  return { code, k, n, hard, ch: (hard ? HARD({ r, ri, mix }) : [[clocks, blackout, film], [wires, strips, scales], [lineup, bags, town]])[k].map(f => { const c = f(); c.items = mix(c.items); if (c.items.some(i => i.page)) c.items.sort((a, b) => a.page - b.page); return c; }) };
 
   function clocks() { // 거울에 비친 시계
     const t = mix(range(12)).slice(0, 6).sort((a, b) => a - b).map(i => 480 + i * 10), last = 1 + ri(3), other = mix(range(6).filter(i => i !== last))[0];
@@ -118,6 +119,104 @@ function gen(code) {
 }
 
 
+// 대학생 난이도 9장. 방 번호 첫 자리 4~6. 단서를 여러 단계로 엮어야 풀린다
+
+const CATW = 3, VEC = range8().map(i => [i >> 1, 1 + (i & 1)]); // 기호 하나의 뜻 8가지: 방향 4 × 1~2칸
+function range8() { return [0, 1, 2, 3, 4, 5, 6, 7]; }
+// 단서를 하나씩 빼 보며 답이 하나로 남는 가장 작은 묶음을 찾는다
+const shrink = (L, uniq) => { let S = [...L]; for (const c of L) { const T = S.filter(x => x !== c); if (uniq(T)) S = T; } return S; };
+const dist = (doors, s) => { const D = Array(12).fill(99), q = [s]; D[s] = 0; while (q.length) { const x = q.shift(); for (const [a, b, w] of doors) for (const [f, t, ok] of [[a, b, w >= 0], [b, a, w <= 0]]) if (f === x && ok && D[t] > D[x] + 1) { D[t] = D[x] + 1; q.push(t); } } return D; };
+// 3×3 벽: at[기호]=칸. 조건 {a,b,dx,dy,no} 또는 {a,b,line:'row'|'col'}
+const wallOk = (c, p, q) => { const x = q % 3 - p % 3, y = Math.floor(q / 3) - Math.floor(p / 3); return c.line ? (c.line === 'row' ? y === 0 : x === 0) : (x === c.dx && y === c.dy) !== !!c.no; };
+const wallCount = (C, max = 2) => { const by = range(9).map(i => C.filter(c => Math.max(c.a, c.b) === i)), at = [], used = Array(9).fill(false); let n = 0; (function go(i) { if (i === 9) return void n++; for (let p = 0; p < 9 && n < max; p++) if (!used[p]) { at[i] = p; if (by[i].every(c => wallOk(c, at[c.a], at[c.b]))) { used[p] = true; go(i + 1); used[p] = false; } } })(0); return n; };
+const PERM6 = []; (function go(a, rest) { if (!rest.length) PERM6.push(a); rest.forEach((x, i) => go([...a, x], [...rest.slice(0, i), ...rest.slice(i + 1)])); })([], [1, 2, 3, 4, 5, 6]);
+const tilt = (w, i) => Math.sign(i.L.reduce((s, b) => s + w[b], i.cat === 'L' ? CATW : 0) - i.R.reduce((s, b) => s + w[b], i.cat === 'R' ? CATW : 0));
+
+const HARD = ({ r, ri, mix }) => {
+  const rot = ([x, y], t) => { for (; t; t--) [x, y] = [-y, x]; return [x, y]; };
+  function offset() { // 방마다 시계가 다르게 틀렸다. 같은 불꽃놀이로 이어서 맞춘다
+    for (;;) {
+      const rooms = [...mix(range(12).filter(i => i !== CROWN)).slice(0, 3), CROWN], off = [0, ...range(3).map(() => (1 + ri(10)) * 5 * (ri(2) ? 1 : -1))], t = 480 + 5 * (4 + ri(16)), gone = t + 5 * (1 + ri(3)), ev = range(3).map(() => 480 + 5 * ri(24));
+      if (new Set([...ev, t, gone]).size < 5 || ev[2] > t && ev[2] < gone || new Set(off).size < 4) continue;
+      const items = ev.flatMap((e, i) => [i, i + 1].map(m => ({ room: rooms[m], see: e + off[m], fire: i, ...(m === 3 ? { crown: e <= t } : {}) })));
+      items.push({ room: CROWN, see: t + off[3], crown: true }, { room: CROWN, see: gone + off[3], crown: false });
+      const M = new Set(mix(range(8)).slice(0, 4)); items.forEach((x, i) => { x.mirror = M.has(i); });
+      return { id: 'offset', base: rooms[0], rooms, off, items, opts: range(10), len: 3, repeat: true, ans: [Math.floor(t / 60), Math.floor(t % 60 / 10), t % 10] };
+    }
+  }
+  function route() { // 왕관 방 → 숨긴 방 → 정전 뒤 자리까지 정해진 문 수 안에 갈 수 있는 사람
+    for (;;) {
+      const doors = []; for (let i = 0; i < 12; i++) for (const j of [i % 4 < 3 ? i + 1 : -1, i + 4 < 12 ? i + 4 : -1]) if (j > 0 && r() < .74) doors.push([i, j, r() < .42 ? (ri(2) ? 1 : -1) : 0]);
+      const D = range(12).map(i => dist(doors, i)); if (D.some(d => d.some(x => x > 20))) continue;
+      const free = range(12).filter(i => i !== CROWN), hide = free[ri(11)], from = mix(free).slice(0, 5), to = mix(free).slice(0, 5), L = range(5).map(i => D[from[i]][CROWN] + D[CROWN][hide] + D[hide][to[i]]), min = Math.min(...L);
+      if (D[CROWN][hide] < 2 || min < 5 || L.filter(x => x === min).length > 1 || L.filter(x => x === min + 1).length < 2 || from.some((f, i) => f === to[i])) continue;
+      return { id: 'route', doors, hide, max: min, L, items: range(5).flatMap(w => [{ who: w, room: from[w], after: false }, { who: w, room: to[w], after: true }]), opts: range(5), ans: [L.indexOf(min)] };
+    }
+  }
+  function xor() { // 두 번 겹친 선은 사라진다. 필름은 돌아갔거나 뒤집혔다
+    const mir = !!ri(2); let c; do c = range(4).map(() => [0, 2, 5, 6, 8, 9][ri(6)]); while (new Set(c).size < 3 || c.join() === [...c].reverse().map(d => FLIP[d]).join() || !c.some(d => d === 2 || d === 5));
+    const F = range(6).map(() => []), cells = range(4).flatMap(d => range(7).map(s => [d, s])), put = (cell, n) => mix(range(6)).sort((a, b) => F[a].length - F[b].length).slice(0, n).forEach(f => F[f].push(cell));
+    const noise = new Set(mix(range(28)).slice(0, 13)); mix(range(28)).forEach(i => { const [d, s] = cells[i], on = SEG[c[d]].includes(s); put(cells[i], (on ? 1 : 0) + (noise.has(i) ? 2 : 0)); });
+    return { id: 'xor', mir, items: F.map(seg => ({ seg, mir, n: 4 })), opts: range(10), len: 4, repeat: true, ans: c };
+  }
+  function serial() { // 갈림길, 계산, 나머지, 마지막 예외까지
+    let end; do end = mix(range(8)); while (end.some((e, i) => e === i));
+    const col = range(8).map(() => ri(5)), no = [1 + ri(9), ri(10)], lamp = ri(2), cat = ri(2), bat = 1 + ri(4), cnt = c => col.filter(x => x === c).length, t = [mix([2, 3]), mix([4, 5]), mix([4, 5])];
+    const p = no[1] % 2 ? t[0][1] : t[0][0], yes = p === 2 ? cnt(0) > cnt(1) : lamp && !cat, q = (p === 2 ? t[1] : t[2])[yes ? 0 : 1], X = q === 4 ? no[0] + no[1] + bat * cnt(0) : no[0] * bat + cnt(2), first = X % 8, w = col[first] < 2 ? first : (first + 1) % 8;
+    return { id: 'serial', items: [{ page: 0, col, end, lamp, cat, bat, no }, { page: 1, q: '기계 번호의 끝자리가 짝수인가요?', yes: t[0][0], no: t[0][1] }, { page: 2, q: '빨간 전선이 파란 전선보다 많나요?', yes: t[1][0], no: t[1][1] }, { page: 3, q: '전구가 켜졌고, 고양이는 없나요?', yes: t[2][0], no: t[2][1] },
+      { page: 4, text: ['기계 번호의 두 숫자를 더하고,', '건전지 수 × 빨간 전선 수를 더한다.', '나온 수를 들고 6쪽으로.'] }, { page: 5, text: ['기계 번호 앞자리 × 건전지 수에', '노란 전선 수를 더한다.', '나온 수를 들고 6쪽으로.'] }, { page: 6, text: ['8로 나눈 나머지에 1을 더한다.', '그 수가 왼쪽 전선 번호다.', '아직 자르지 말고 7쪽으로.'] }, { page: 7, text: ['그 전선이 빨강이나 파랑이면 자른다.', '아니면 바로 아래 번호를 자른다.', '(8번의 아래는 1번)'] }],
+      opts: range(8), ans: [end[w]], path: [1, p, q, 6, 7], X, first, wire: w };
+  }
+  function wall() { // 부서진 벽 조각으로 아홉 칸 맞추기
+    for (;;) {
+      const S = mix(range(16)).slice(0, 9), at = mix(range(9)), P = range(9).flatMap(a => range(9).filter(b => b !== a).map(b => [a, b])), rel = [];
+      for (const [a, b] of P) { const dx = at[b] % 3 - at[a] % 3, dy = Math.floor(at[b] / 3) - Math.floor(at[a] / 3); if (Math.abs(dx) < 2 && Math.abs(dy) < 2 && (dy > 0 || dy === 0 && dx > 0)) rel.push({ a, b, dx, dy, k: 0 }); if (a < b && !dy) rel.push({ a, b, line: 'row', k: 1 }); if (a < b && !dx) rel.push({ a, b, line: 'col', k: 1 }); }
+      const no = mix(P).slice(0, 16).map(([a, b]) => { const [dx, dy] = ri(2) ? [1, 0] : [0, 1]; return { a, b, dx, dy, no: true, k: 2 }; }).filter(c => wallOk(c, at[c.a], at[c.b]));
+      // 정렬 도중에 난수를 쓰면 폰마다 문제가 달라진다. 순서 값을 먼저 정해 둔다
+      const all = [...rel, ...no].map(c => [(c.k ? 1 : 0) + r() * 1.6, c]).sort((a, b) => a[0] - b[0]).map(x => x[1]), items = shrink(all, T => wallCount(T) === 1); if (items.length < 7 || items.length > 11) continue;
+      return { id: 'wall', items: items.map(({ a, b, k, ...c }) => ({ ...c, a: S[a], b: S[b] })), opts: mix(S), len: 9, ans: range(9).map(p => S[at.indexOf(p)]) };
+    }
+  }
+  function balance() { // 여러 상자를 함께 올린 저울. 고양이 무게도 계산에 넣는다
+    for (;;) {
+      const w = PERM6[ri(720)], pool = [];
+      while (pool.length < 26) { const b = mix(range(6)), l = 1 + ri(3), m = Math.max(1, Math.min(3, l + ri(3) - 1)), i = { L: b.slice(0, l), R: b.slice(l, l + m) }; if (l + m < 3 && ri(4)) continue; if (l < 3 && m < 3 && !ri(3)) i.cat = ri(2) ? 'L' : 'R'; i.d = tilt(w, i); pool.push(i); }
+      const ok = i => PERM6.map(p => tilt(p, i) === i.d), T = new Map(pool.map(i => [i, ok(i)])), uniq = L => { let n = 0; for (let j = 0; j < 720 && n < 2; j++) if (L.every(i => T.get(i)[j])) n++; return n === 1; };
+      if (!uniq(pool)) continue; const items = shrink(pool, uniq); if (items.length < 6 || items.length > 8 || !items.some(i => i.cat) || items.filter(i => !i.d).length < 1) continue;
+      return { id: 'balance', items, w, opts: range(6), len: 6, ans: range(6).sort((a, b) => w[b] - w[a]) };
+    }
+  }
+  function liars() { // 증거 여섯 가운데 정확히 둘이 가짜. 모두 맞는 사람은 함정이다
+    const F = Object.keys(FEAT), pick = () => Object.fromEntries(F.map(f => [f, ri(FEAT[f])])), E = pick(), diff = p => F.filter(f => p[f] !== E[f]).length, chg = n => { const o = { ...E }; mix(F).slice(0, n).forEach(f => { o[f] = (o[f] + 1 + ri(FEAT[f] - 1)) % FEAT[f]; }); return o; };
+    const T = chg(2), L = [T, { ...E }], add = p => { if (L.every(q => F.some(f => p[f] !== q[f]))) L.push(p); }; while (L.length < 6) add(chg(1)); while (L.length < 18) add(chg(3)); while (L.length < 24) { const p = pick(); if (diff(p) > 2) add(p); }
+    const people = mix(L); return { id: 'liars', people, items: F.map(f => ({ f, v: E[f] })), fake: F.filter(f => T[f] !== E[f]), opts: range(24), ans: [people.indexOf(T)] };
+  }
+  function runs() { // 오늘 사진 정확히 세 장에, 연달아 나온 가방
+    for (;;) {
+      const cnt = m => range(6).filter(i => m >> i & 1).length, run = m => cnt(m) === 3 && [7, 14, 28, 56].includes(m), M = range(64), three = mix(M.filter(m => cnt(m) === 3 && !run(m))), near = mix([3, 6, 12, 24, 48, 15, 30, 60]), rest = mix(M.filter(m => cnt(m) > 1 && cnt(m) < 6 && cnt(m) !== 3));
+      const mask = [[7, 14, 28, 56][ri(4)], ...three.slice(0, 10), ...near.slice(0, 6), ...rest.slice(0, 7)], who = mix(range(24)), of = i => mask[who.indexOf(i)], ph = range(6).map(t => mix(range(24).filter(i => of(i) >> t & 1))); if (ph.some(p => p.length > 15 || p.length < 9)) continue;
+      const old = 1 + ri(4); return { id: 'runs', items: [...ph.map((b, i) => ({ day: 12, h: i + 1, b })), { day: 11, h: old + .5, b: mix(range(24)).slice(0, 12) }], opts: range(24), ans: [who[0]], from: Math.log2(mask[0] & -mask[0]) + 1 };
+    }
+  }
+  function vectors() { // 이동 기록에서 기호의 뜻을 거꾸로 알아낸 뒤 암호를 푼다
+    for (;;) {
+      const S = mix(range(16)).slice(0, 5), v = S.map(() => ri(8)), mv = (s, V) => s.reduce(([x, y], i) => { const [d, c] = VEC[V[i]]; return [x + STEP[d][0] * c, y + STEP[d][1] * c]; }, [0, 0]);
+      const pool = []; for (let i = 0; i < 40 && pool.length < 12; i++) { const s = range(2 + ri(2)).map(() => ri(5)), e = mv(s, v); if (new Set(s).size > 1 && (e[0] || e[1]) && Math.max(...e.map(Math.abs)) < 5) pool.push({ s, e }); }
+      const V = range(32768).map(n => range(5).map(i => n >> i * 3 & 7)), T = new Map(pool.map(p => [p, V.map(x => { const e = mv(p.s, x); return e[0] === p.e[0] && e[1] === p.e[1]; })])), uniq = L => { let n = 0; for (let j = 0; j < 32768 && n < 2; j++) { let ok = true; for (const p of L) if (!T.get(p)[j]) { ok = false; break; } if (ok) n++; } return n === 1; };
+      if (pool.length < 8 || !uniq(pool)) continue; const core = shrink(pool, uniq), use = [...core, ...pool.filter(p => !core.includes(p))].slice(0, Math.max(6, core.length));
+      for (let k = 0; k < 200; k++) {
+        const msg = range(8).map(() => ri(5)), turn = 1 + ri(3), st = [ri(6), ri(6)], walk = t => { let p = [...st]; const path = []; for (const i of msg) { const [d, c] = VEC[v[i]], q = STEP[(d + t) % 4]; p = [p[0] + q[0] * c, p[1] + q[1] * c]; path.push(p); } return path; }, P = walk(turn), e = P[7], w = walk(0)[7], ok = p => p.every(x => x >= 0 && x < 6);
+        if (new Set(msg).size < 5 || !P.every(ok) || Math.abs(e[0] - st[0]) + Math.abs(e[1] - st[1]) < 2) continue;
+        const s = st[0] + st[1] * 6, id = e[0] + e[1] * 6, house = new Set([id]); if (ok(w)) house.add(w[0] + w[1] * 6); while (house.size < 16) { const h = ri(36); if (h !== s) house.add(h); }
+        return { id: 'vectors', msg: msg.map(i => S[i]), turn, st: s, house: mix(house).map(h => [h, ri(5)]), key: S.map((g, i) => ({ s: g, d: VEC[v[i]][0], c: VEC[v[i]][1] })), opts: range(36), ans: [id],
+          items: use.map(p => { const t = ri(4), [x, y] = rot(p.e, t), a = [Math.max(0, -x), Math.max(0, -y)], f = [a[0] + ri(6 - Math.abs(x)), a[1] + ri(6 - Math.abs(y))]; return { s: p.s.map(i => S[i]), turn: t, from: f, to: [f[0] + x, f[1] + y] }; }) };
+      }
+    }
+  }
+  return [[offset, route, xor], [serial, wall, balance], [liars, runs, vectors]];
+};
+
+
 // 증거 그림. 모두 SVG 문자열을 돌려준다
 let uid = 0; const K = '#1d1a2b', SKIN = '#ffd9b8';
 const svg = (w, h, s, label, c = '') => `<svg viewBox="0 0 ${w} ${h}" class="${c}" role="img" aria-label="${label}">${s}</svg>`;
@@ -152,14 +251,15 @@ const face = (p, part = 'all') => { const has = x => part === 'all' || part.incl
 const dark = (s, c) => s.replace(/(fill|stroke)="(?!none)[^"]*"/g, `$1="${c}"`);
 // 가방 16개: 색 4 × 모양 2 × 무늬 2
 const BAGC = ['#d92f3a', '#2f6fd0', '#f5c518', '#ef7fa9'];
-const bag = i => { const c = BAGC[i >> 2]; return (i >> 1 & 1 ? `<path fill="none" ${O} d="M24 12V4h12v8"/><path fill="${c}" ${O} d="M12 54V26q0-14 18-14t18 14v28z"/><path fill="${c}" ${O} d="M17 40h26v14H17z"/>` : `<path fill="none" ${O} d="M22 14V3h16v11"/><path fill="${c}" ${O} d="M10 14h40v38H10z"/><circle cx="18" cy="56" r="4"/><circle cx="42" cy="56" r="4"/>`) + (i & 1 ? `<path fill="#fff" stroke="${K}" stroke-width="2" d="m30 19 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>` : `<circle cx="30" cy="29" r="8" fill="#fff" stroke="${K}" stroke-width="2"/><circle cx="30" cy="29" r="3"/>`); };
+const bagOf = (ci, type, mark) => { const c = BAGC[ci]; return (type ? `<path fill="none" ${O} d="M24 12V4h12v8"/><path fill="${c}" ${O} d="M12 54V26q0-14 18-14t18 14v28z"/><path fill="${c}" ${O} d="M17 40h26v14H17z"/>` : `<path fill="none" ${O} d="M22 14V3h16v11"/><path fill="${c}" ${O} d="M10 14h40v38H10z"/><circle cx="18" cy="56" r="4"/><circle cx="42" cy="56" r="4"/>`) + (mark === 2 ? `<path stroke="${K}" stroke-width="11" d="M19 28h22"/><path stroke="#fff" stroke-width="7" d="M21 28h18"/>` : mark ? `<path fill="#fff" stroke="${K}" stroke-width="2" d="m30 19 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>` : `<circle cx="30" cy="29" r="8" fill="#fff" stroke="${K}" stroke-width="2"/><circle cx="30" cy="29" r="3"/>`); };
+const bag = i => bagOf(i >> 2, i >> 1 & 1, i & 1), bag24 = i => bagOf(Math.floor(i / 6), Math.floor(i / 3) % 2, i % 3);
 // 기호 16개: 바깥 모양 4 × 안쪽 표시 4
 const glyph = i => `<g fill="#fff" ${O}>${['<circle cx="25" cy="25" r="19"/>', '<path d="M7 7h36v36H7z"/>', '<path d="M25 4 46 42H4z"/>', '<path d="M25 3q20 20 17 29-4 13-17 13T8 32Q5 23 25 3z"/>'][i >> 2]}</g>` + g(25, i >> 2 > 1 ? 30 : 25, [`<circle r="5"/>`, `<circle cx="-6" r="3.6"/><circle cx="6" r="3.6"/>`, `<path ${O} d="m-7 5 14-10"/>`, `<path ${O} d="M-7 0H7M0-7V7"/>`][i & 3]);
 const cat = `<path fill="#f28a3c" ${O} d="M6 44q-3-22 12-24L16 6l9 7h9l9-7-2 14q12 4 10 24z"/><circle cx="24" cy="22" r="2.4"/><circle cx="36" cy="22" r="2.4"/><path ${O} fill="none" stroke-width="3" d="m27 28 3 2 3-2M51 40q12-2 8-16"/>`;
 const SIZE = [30, 40, 34, 44, 38, 48], box = i => { const z = SIZE[i]; return `<path fill="${BOX[i][1]}" ${O} d="M${-z / 2} ${-z}h${z}v${z}h${-z}z"/><path ${O} fill="none" d="M0 ${-z}v${z}M${-z / 2} ${-z * .55}h${z}"/>`; };
 const HOUSE = ['<path fill="#fff3d6" d="M10 22h30v22H10z" S/><path fill="#d92f3a" d="M5 24 25 6l20 18z" S/>', '<path fill="#bfe0f2" d="M13 6h24v38H13z" S/><path d="M20 15h10M20 24h10M20 33h10" S/>', '<path fill="#a3673a" d="M22 30h6v14h-6z" S/><circle cx="25" cy="20" r="15" fill="#4d9b46" S/>', '<path fill="#fff" d="M18 16h14v28H18z" S/><path fill="#2f6fd0" d="m14 17 11-13 11 13z" S/><circle cx="25" cy="25" r="4" S/>', '<path fill="#9fd4ee" d="M7 34q18 14 36 0l-4 10H11z" S/><path fill="none" d="M25 34V14q-10-4-12 10M25 14q10-4 12 10" S/>'].map(s => s.replaceAll(' S/>', ` stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`));
 
-const MAP = c => svg(400, 300, `<path fill="#f4ead2" d="M0 0h400v300H0z"/>` + range(12).map(i => { const x = i % 4 * 100, y = Math.floor(i / 4) * 100; return `<path fill="${i === CROWN ? '#ffe08a' : 'none'}" stroke="${K}" stroke-width="6" d="M${x} ${y}h100v100H${x}z"/>${g(x + 26, y + 20, ICON[i], 1.2)}`; }).join('') + c.doors.map(([a, b]) => { const x = a % 4 * 100, y = Math.floor(a / 4) * 100; return `<path stroke="#e0523f" stroke-width="14" d="${b === a + 1 ? `M${x + 100} ${y + 34}v32` : `M${x + 34} ${y + 100}h32`}"/>`; }).join(''), '박물관 지도. 빨간 곳이 문', 'map');
+const MAP = c => svg(400, 300, `<path fill="#f4ead2" d="M0 0h400v300H0z"/>` + range(12).map(i => { const x = i % 4 * 100, y = Math.floor(i / 4) * 100; return `<path fill="${i === CROWN ? '#ffe08a' : i === c.hide ? '#d9c8ff' : 'none'}" stroke="${K}" stroke-width="6" d="M${x} ${y}h100v100H${x}z"/>${g(x + 26, y + 20, ICON[i], 1.2)}`; }).join('') + c.doors.map(([a, b, w]) => { const x = a % 4 * 100, y = Math.floor(a / 4) * 100; if (w) return `<g transform="translate(${b === a + 1 ? `${x + 100} ${y + 50}` : `${x + 50} ${y + 100}`}) rotate(${(b === a + 1 ? 0 : 90) + (w < 0 ? 180 : 0)})"><path fill="#2f6fd0" stroke="#fff" stroke-width="3" d="M-17-8H1v-9l18 17L1 17V8h-18z"/></g>`; return `<path stroke="#e0523f" stroke-width="14" d="${b === a + 1 ? `M${x + 100} ${y + 34}v32` : `M${x + 34} ${y + 100}h32`}"/>`; }).join(''), '박물관 지도. 빨간 곳이 문', 'map');
 const TOWN = c => { const at = i => [i % 6 * 50, Math.floor(i / 6) * 50]; return `<path fill="#d9ecc0" d="M0 0h300v300H0z"/><path stroke="#fff" stroke-width="3" d="${range(7).map(i => `M${i * 50} 0v300M0 ${i * 50}h300`).join('')}"/>` + c.house.map(([h, t]) => g(...at(h), HOUSE[t])).join('') + g(...at(c.st), `<circle cx="25" cy="25" r="21" fill="#d92f3a" stroke="${K}" stroke-width="3"/>${txt(25, 31, '출발', 17, '#fff')}`); };
 const compass = t => `<g transform="rotate(${t * 90} 40 40)"><circle cx="40" cy="40" r="36" fill="#fff" stroke="${K}" stroke-width="4"/><path fill="#d92f3a" stroke="${K}" stroke-width="3" d="m40 25 8 16H32z"/><path fill="#fff" stroke="${K}" stroke-width="3" d="m40 66 8-25H32z"/></g>` + (([x, y]) => txt(40 + x * 25, 45 + y * 25, '북', 15))(STEP[t]);
 const seg = (s, x, on) => { const [a, b, c, d] = [[0, 0, 40, 0], [40, 0, 40, 40], [40, 40, 40, 80], [0, 80, 40, 80], [0, 40, 0, 80], [0, 0, 0, 40], [0, 40, 40, 40]][s], h = a !== c ? 7 : 0, v = b !== d ? 7 : 0; return `<path stroke="${on ? '#e0357a' : '#1d1a2b'}" stroke-opacity="${on ? 1 : .13}" stroke-width="${on ? 12 : 7}" stroke-linecap="round" d="M${x + a + h} ${70 + b + v}L${x + c - h} ${70 + d - v}"/>`; };
@@ -180,6 +280,17 @@ const EV = { // 증거 한 장
   bags: i => svg(320, 290, `<path fill="#cfd6df" d="M0 0h320v290H0z"/><path fill="#5b6472" d="M0 62h320v72H0zM0 136h320v72H0zM0 210h320v72H0z"/><path fill="#fff" ${O} d="M10 8h118v40H10z"/>${txt(69, 36, `8월 ${i.day}일`, 24, '#c0392b')}${txt(230, 36, '짐 찾는 곳', 22)}` + i.b.map((b, j) => { const top = Math.ceil(i.b.length / 3), R = Math.floor(j / top); return g(8 + j % top * 62, 68 + R * 74, bag(b), .98); }).join(''), `8월 ${i.day}일 가방 사진`),
   town: i => svg(320, 150, `<path fill="#fff8e6" stroke="${K}" stroke-width="5" d="M8 8h304v134H8z"/>${g(34, 28, glyph(i.s), 1.9)}<path ${O} d="M146 75h30m-11-11 11 11-11 11"/>${txt(242, 72, DIR[i.d] + '쪽으로', 28)}${txt(242, 112, i.c + '칸', 32, '#c0392b')}`, '기호 뜻풀이'),
 };
+Object.assign(EV, { // 대학생 난이도
+  offset: i => svg(320, 220, `<path fill="#254b5a" d="M0 0h320v220H0z"/><g ${i.mirror ? 'transform="translate(320 0) scale(-1 1)"' : ''}><path fill="#17323d" d="M0 184h320v36H0z"/><path fill="#2e9e57" stroke="${K}" stroke-width="4" d="M16 14h62v30H16z"/>${txt(47, 37, '출구', 21, '#fff')}${clock(i.see, 76, 112, 54)}${i.fire === undefined ? '<path fill="#0c1a33" stroke="#e9e2d0" stroke-width="6" d="M148 18h62v86h-62zM179 18v86M148 61h62"/>' : `<path fill="#0c1a33" stroke="#e9e2d0" stroke-width="6" d="M148 18h62v86h-62z"/><g stroke="${['#ff5a5a', '#5ab4ff', '#ffe25a'][i.fire]}" stroke-width="5" stroke-linecap="round">${range(8).map(a => `<path d="M179 50v-15" transform="rotate(${a * 45} 179 58)"/>`).join('')}</g>${txt(179, 126, ['빨강', '파랑', '노랑'][i.fire] + ' 불꽃', 15, '#fff')}`}<path fill="#fff" ${O} d="M232 16h70v70h-70z"/>${g(239, 23, ICON[i.room], 1.4)}${i.crown === undefined ? '' : `<path fill="#e9e2d0" ${O} d="M226 164h76v44h-76z"/><path fill="#cfe9f2" fill-opacity=".35" ${O} d="M230 100h68v64h-68z"/>${i.crown ? crown(238, 110, 1.3) : '<path stroke="#fff" stroke-width="3" stroke-dasharray="6 6" d="M240 154h48"/>'}`}</g>${i.mirror ? '<path stroke="#fff" stroke-opacity=".22" stroke-width="12" d="m250 0-90 220M290 0l-90 220"/>' : ''}<path fill="none" stroke="${i.mirror ? '#c99a3b' : '#0d1c22'}" stroke-width="10" d="M0 0h320v220H0z"/>`, `${ROOMS[i.room]} 방 사진${i.crown === undefined ? '' : i.crown ? ', 왕관 있음' : ', 왕관 없음'}`),
+  route: EV.blackout, liars: EV.lineup,
+  xor: i => svg(320, 220, `<path fill="#fff" d="M0 0h320v220H0z"/><path fill="#e7dcf5" stroke="${K}" stroke-width="4" d="M14 14h292v192H14z"/><g transform="${i.mir ? 'translate(320 0) scale(-1 1)' : 'rotate(180 160 110)'}">${txt(160, 46, '▲ 위', 22)}${range(4).map(d => range(7).map(s => seg(s, 38 + d * 68, i.seg.some(q => q[0] === d && q[1] === s))).join('')).join('')}</g>`, '투명 필름 한 장'),
+  serial: i => i.q ? EV.wires(i) : i.page ? svg(320, 180, `<path fill="#fff8e6" stroke="${K}" stroke-width="5" d="M10 10h300v160H10z"/>${txt(160, 44, i.page + '쪽', 26, '#b8472a')}${i.text.map((t, j) => txt(160, 82 + j * 32, t, 18)).join('')}`, `설명서 ${i.page}쪽`)
+    : svg(320, 440, `<path fill="#8c94a3" stroke="${K}" stroke-width="6" d="M4 4h312v432H4z"/><circle cx="46" cy="42" r="22" fill="${i.lamp ? '#ffe25a' : '#4a4f5e'}" ${O}/>${i.lamp ? '<path stroke="#ffe25a" stroke-width="5" stroke-linecap="round" d="M15 20l-5-5M77 20l5-5M46 13v-3"/>' : ''}${range(i.bat).map(b => `<path fill="#5aa9d6" ${O} d="M${96 + b * 28} 24h18v40H${96 + b * 28}zM${101 + b * 28} 24v-7h8v7"/>`).join('')}<circle cx="272" cy="42" r="30" fill="#fff" ${O}/>${i.cat ? g(247, 20, cat, .78) : g(247, 18, ICON[11], 1.25)}<path fill="#fff" ${O} d="M80 76h160v32H80z"/>${txt(160, 100, '기계 번호 ' + i.no.join(''), 21)}<path fill="#3a3f4d" d="M16 118h288v308H16z"/>` + i.col.map((c, w) => { const y = 138 + w * 38, z = 138 + i.end[w] * 38, d = `M50 ${y}C150 ${y} 170 ${z} 270 ${z}`; return `<path fill="none" stroke="${K}" stroke-width="13" d="${d}"/><path fill="none" stroke="${WIRE[c][1]}" stroke-width="8" d="${d}"/>`; }).join('') + range(8).map(w => `<circle cx="36" cy="${138 + w * 38}" r="14" fill="#fff" ${O}/>${txt(36, 144 + w * 38, w + 1, 18)}<circle cx="284" cy="${138 + w * 38}" r="14" fill="#ffd23f" ${O}/>${txt(284, 144 + w * 38, 'ABCDEFGH'[w], 18)}`).join(''), '전선 여덟 가닥이 얽힌 기계'),
+  wall: i => { const cell = (x, y, s) => `<path fill="#d9b48a" ${O} d="M${x} ${y}h72v72h-72z"/>` + g(x + 8, y + 8, glyph(s), 1.12); if (i.line) return i.line === 'row' ? svg(320, 130, `<path fill="#7a4a2a" d="M0 0h320v130H0z"/><path stroke="#f3dfb6" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round" d="M98 46h124"/>${cell(22, 10, i.a)}${cell(226, 10, i.b)}${txt(160, 112, '같은 가로줄 (누가 왼쪽인지는 모름)', 18, '#f3dfb6')}`, '두 기호가 같은 가로줄') : svg(320, 230, `<path fill="#7a4a2a" d="M0 0h320v230H0z"/><path stroke="#f3dfb6" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round" d="M66 92v46"/>${cell(30, 12, i.a)}${cell(30, 146, i.b)}${txt(208, 108, '같은 세로줄', 21, '#f3dfb6')}${txt(208, 136, '(누가 위인지는 모름)', 17, '#f3dfb6')}`, '두 기호가 같은 세로줄');
+    const w = (Math.abs(i.dx) + 1) * 72, h = (i.dy + 1) * 72, H = h + (i.no ? 76 : 40), x = 160 - w / 2 + (i.dx < 0 ? 72 : 0); return svg(320, H, `<path fill="${i.no ? '#5d2230' : '#7a4a2a'}" d="M0 0h320v${H}H0z"/>${cell(x, 20, i.a)}${cell(x + i.dx * 72, 20 + i.dy * 72, i.b)}${i.no ? `<path stroke="#ff4d5e" stroke-width="9" stroke-linecap="round" d="M${160 - w / 2 - 12} 14L${160 + w / 2 + 12} ${h + 26}M${160 + w / 2 + 12} 14L${160 - w / 2 - 12} ${h + 26}"/>${txt(160, H - 18, '이렇게 붙어 있지 않다', 19, '#ffd9d2')}` : ''}`, i.no ? '이렇게 붙어 있지 않은 두 기호' : '벽에서 떨어진 조각'); },
+  balance: i => { const y = d => 104 + d * 24, pan = (x, d, b, c) => { const n = b.length + (c ? 1 : 0); return `<path stroke="${K}" stroke-width="3" fill="none" d="M${x} ${64 + d * 22}L${x - 60} ${y(d) + 44}M${x} ${64 + d * 22}L${x + 60} ${y(d) + 44}"/><path fill="#d8dde6" ${O} d="M${x - 70} ${y(d) + 44}h140q-10 16-70 16t-70-16z"/>` + b.map((q, j) => g(x + (j - (n - 1) / 2) * 35, y(d) + 42, box(q), .7)).join('') + (c ? g(x + (n - 1) / 2 * 35 - 17, y(d) + 10, cat, .7) : ''); }; return svg(320, 220, `<path fill="#f0c9a0" d="M0 0h320v220H0z"/><path fill="#b9774a" d="M0 198h320v22H0z"/><path fill="#6b7280" ${O} d="M155 64h10v116h22v18h-54v-18h22z"/><path stroke="${K}" stroke-width="10" stroke-linecap="round" d="M76 ${64 + i.d * 22}L244 ${64 - i.d * 22}"/><circle cx="160" cy="64" r="10" fill="#ffd23f" ${O}/>${pan(76, i.d, i.L, i.cat === 'L')}${pan(244, -i.d, i.R, i.cat === 'R')}${i.d ? '' : txt(160, 36, '똑같다', 20)}`, `왼쪽 ${i.L.map(b => BOX[b][0]).join(', ')}${i.cat === 'L' ? ', 고양이' : ''}, 오른쪽 ${i.R.map(b => BOX[b][0]).join(', ')}${i.cat === 'R' ? ', 고양이' : ''}. ${i.d > 0 ? '왼쪽이 무겁다' : i.d < 0 ? '오른쪽이 무겁다' : '무게가 같다'}`); },
+  runs: i => svg(320, 290, `<path fill="#cfd6df" d="M0 0h320v290H0z"/><path fill="#5b6472" d="M0 62h320v72H0zM0 136h320v72H0zM0 210h320v72H0z"/><path fill="#fff" ${O} d="M10 8h212v40H10z"/>${txt(116, 36, `8월 ${i.day}일 ${Math.floor(i.h)}시${i.h % 1 ? ' 30분' : ''}`, 23, '#c0392b')}` + i.b.map((b, j) => g(8 + j % 5 * 62, 68 + Math.floor(j / 5) * 74, bag24(b), .98)).join(''), `8월 ${i.day}일 ${i.h}시 가방 사진`),
+  vectors: i => svg(320, 250, `<path fill="#fff8e6" stroke="${K}" stroke-width="5" d="M8 8h304v234H8z"/>${i.s.map((s, j) => g(22 + j * 58, 18, glyph(s), .98)).join('')}${txt(258, 50, '차례로', 20)}<path fill="#d9ecc0" stroke="${K}" stroke-width="3" d="M24 80h150v150H24z"/><path stroke="#fff" stroke-width="2" d="${range(5).map(k => `M${49 + k * 25} 81v148M25 ${105 + k * 25}h148`).join('')}"/><circle cx="${36.5 + i.from[0] * 25}" cy="${92.5 + i.from[1] * 25}" r="9" fill="#d92f3a" ${O} stroke-width="3"/><path fill="#2f6fd0" ${O} stroke-width="3" d="M${31 + i.to[0] * 25} ${102 + i.to[1] * 25}v-19l14 5-14 6"/><circle cx="202" cy="196" r="8" fill="#d92f3a" ${O} stroke-width="3"/>${txt(218, 202, '출발', 18, K, 'start')}<path fill="#2f6fd0" ${O} stroke-width="3" d="M198 228v-18l13 5-13 5"/>${txt(218, 228, '도착', 18, K, 'start')}${g(200, 78, compass(i.turn), 1.2)}`, '이동 기록') });
 const COVER = [() => svg(320, 200, `<path fill="#254b5a" d="M0 0h320v200H0z"/><path fill="#ffe9a3" fill-opacity=".35" d="M20 200 150 20l130 180z"/><path fill="#17323d" d="M0 170h320v30H0z"/><path fill="#e9e2d0" ${O} d="M112 122h96v60h-96z"/><path fill="#cfe9f2" fill-opacity=".4" ${O} d="M118 36h84v86h-84z"/>${crown(122, 48, 1.8)}${clock(620, 52, 52, 34)}${g(236, 48, dark(full(SUSPECTS[0]), '#0c1a20'), .9)}<g fill="#fff"><circle cx="265" cy="78" r="5"/><circle cx="280" cy="78" r="5"/></g>`, '밤의 박물관과 왕관'),
   () => svg(320, 200, `<path fill="#c8623f" d="M0 0h320v200H0z"/><path fill="#7a3a22" d="M0 176h320v24H0z"/><path fill="#6d3f2a" stroke="${K}" stroke-width="6" d="M98 14h124v164H98z"/><circle cx="160" cy="96" r="36" fill="#d9a441" ${O}/>${g(135, 71, glyph(5))}${[1, 14, 8, 11].map((x, i) => g(106 + i * 28, 142, glyph(x), .5)).join('')}${g(18, 120, cat, 1.25)}${g(262, 178, box(1))}${g(262, 134, box(2))}`, '잠긴 작업실 문'),
   () => svg(320, 200, `<path fill="#5c4b8a" d="M0 0h320v200H0z"/><path fill="#f28a3c" stroke="${K}" stroke-width="5" d="M-10 26h340v96H-10z"/><path fill="#ffe9a3" ${O} d="M14 42h60v44H14zM90 42h60v44H90zM166 42h60v44h-60zM242 42h60v44h-60z"/><path fill="#3f3266" d="M0 176h320v24H0z"/>${[{ hat: 1, hair: 0, glasses: 1, scarf: 0, bag: 0, mus: 1 }, { hat: 0, hair: 2, glasses: 0, scarf: 1, bag: 1, mus: 0 }, { hat: 2, hair: 1, glasses: 1, scarf: 2, bag: 1, mus: 0 }].map((p, i) => g(8 + i * 104, 74, face(p), .98)).join('')}`, '기차역에 선 세 사람')];
@@ -214,42 +325,65 @@ bags:{t:'바뀐 가방',go:'도둑의 가방은 <b>오늘(8월 12일)</b> 찍은
 town:{t:'암호 지도',go:'도둑이 남긴 암호입니다. 기호의 뜻은 우리 폰에 흩어져 있습니다. <b>왼쪽 기호부터</b> 차례로 움직여 <b>도착한 칸</b>을 누르세요.',opt:()=>'',
  extra:c=>`<div class="o c6">${c.msg.map(s=>`<div>${svg(50,50,glyph(s),'기호')}</div>`).join('')}</div><div style="width:116px;margin:10px auto 0">${svg(80,80,compass(c.turn),'나침반')}</div>`,
  h:['출발 칸에 손가락을 대고, 기호 하나마다 뜻을 물어보며 옮기세요.','나침반을 보세요. 북쪽이 정말 지도의 위쪽인가요?','“북”이라고 적힌 쪽이 북쪽이 되도록 폰을 돌려서 보세요. 그러면 동쪽은 오른쪽입니다.'],why:c=>`이 지도는 북쪽이 ${['위','오른쪽','아래쪽','왼쪽'][c.turn]}이었다. 북쪽을 위로 생각하고 움직이면 엉뚱한 곳에 도착한다.`}};
-const fresh=()=>({v:'home',k:0,n:4,code:0,me:-1,ch:0,a:[],x:[],del:false,h:0,wrong:0,ok:false,msg:'',log:[]});
+Object.assign(C,{
+offset:{t:'믿을 수 없는 시계들',go:c=>`방마다 시계가 다릅니다. <b>${ROOMS[c.base]} 방 시계만 정확</b>하고, 나머지는 저마다 일정한 만큼 빠르거나 느립니다. 불꽃은 색마다 딱 한 번 터졌습니다. 왕관이 <b>마지막으로 보인 진짜 시각</b>을 세 자리로 누르세요. 8시 35분이면 835입니다.`,grid:'c5',opt:i=>i,
+ h:['벽 그림이 방 이름입니다. 같은 색 불꽃이 찍힌 두 사진은 같은 순간입니다. 두 시계의 차이가 곧 틀린 정도의 차이입니다.','정확한 방에서 시작해 불꽃을 따라 한 방씩 건너가세요. 마지막은 왕관 방입니다.','금색 테두리는 거울에 비친 사진입니다. 시계를 좌우로 바꿔 읽은 뒤에 계산하세요.'],why:c=>`시계는 ${c.rooms.slice(1).map((r,i)=>`${ROOMS[r]} 방이 ${Math.abs(c.off[i+1])}분 ${c.off[i+1]>0?'빠르고':'느리고'}`).join(', ').replace(/고$/,'다')}. 거울 사진을 바로 읽고 왕관 방 시계의 오차를 바로잡으면 ${c.ans[0]}시 ${c.ans[1]}${c.ans[2]}분이다.`.replace('빠르다','빨랐다').replace('느리다','느렸다')},
+route:{t:'한쪽으로만 열리는 문',go:c=>`범인은 정전 전 자리에서 <b>왕관 방</b>으로 가 왕관을 들고, <b>${ROOMS[c.hide]} 방</b>에 숨긴 뒤, 정전 뒤 자리로 갔습니다. 정전 동안 지날 수 있는 문은 <b>많아야 ${c.max}번</b>입니다. 범인은 누구일까요?`,grid:'c5',extra:c=>`<p><b>박물관 지도.</b> 빨간 문은 양쪽으로, <b>파란 화살표 문은 화살표 방향으로만</b> 지날 수 있습니다. 보라색이 숨긴 방입니다.</p>${MAP(c)}`,opt:i=>C.blackout.opt(i),memo:'사람을',
+ h:['정전 뒤 사진은 바지와 신발로 누구인지 정하세요. 사람마다 전 자리와 뒤 자리를 표로 적으세요.','왕관 방에서 숨긴 방까지의 문 수는 모두에게 같습니다. 그것부터 세세요.','한 번 차이로 갈리는 사람이 있습니다. 화살표를 거꾸로 지나지 않았는지 다시 세세요.'],why:c=>`가장 짧은 길로 ${range(5).map(i=>`${SUSPECTS[i].n} ${c.L[i]}번`).join(', ')}. ${c.max}번 안에 끝낼 수 있는 사람은 ${SUSPECTS[c.ans[0]].n}뿐이다.`},
+xor:{t:'사라지는 잉크',go:()=>'필름 여섯 장을 겹치면 <b>금고 번호 네 자리</b>가 나옵니다. 단, 이 잉크는 <b>두 번 겹치면 사라지고 세 번 겹치면 다시 보입니다.</b>',grid:'c5',opt:i=>i,
+ h:['종이에 8을 네 개 그리고, 선마다 분홍색이 몇 장에 나오는지 세세요. 홀수면 보이고 짝수면 사라집니다.','글자 “위”를 보세요. 필름이 바로 놓여 있나요?','거꾸로 돌아간 것일 수도, 뒷면이 보이는 것일 수도 있습니다. “위”가 바로 읽히도록 종이를 돌리거나 뒤집어 비춰 보세요.'],why:c=>`필름은 ${c.mir?'좌우로 뒤집혀':'반 바퀴 돌아가'} 있었다. 짝수 번 겹친 선을 지우고 바로 놓으면 ${c.ans.join('')}.`},
+serial:{t:'여덟 가닥의 전선',go:()=>'한 사람의 폰에만 <b>기계</b>가 있습니다. 설명서를 1쪽부터 따라가세요. 잘라야 할 전선이 <b>오른쪽 어느 글자</b>로 이어지나요?',grid:'c4',opt:i=>'ABCDEFGH'[i],
+ h:['전선 색을 먼저 모두 세어 적어 두면 여러 쪽에서 쓸 수 있습니다.','곱하기를 먼저 하고 더하세요. 나머지가 0이면 1번 전선입니다.','7쪽을 잊지 마세요. 고른 전선이 빨강도 파랑도 아니면 바로 아래 번호로 옮깁니다.'],why:c=>`설명서는 ${c.path.join('쪽, ')}쪽 순서였다. 계산한 수는 ${c.X}, 처음 고른 전선은 ${c.first+1}번${c.first===c.wire?'이고 그대로 자른다':`이지만 빨강도 파랑도 아니어서 ${c.wire+1}번을 자른다`}. 오른쪽 끝은 ${'ABCDEFGH'[c.ans[0]]}.`},
+wall:{t:'부서진 벽',go:()=>'아홉 기호가 있던 <b>3×3 벽</b>이 부서졌습니다. 조각을 모아 원래 모습을 맞추세요. 붙어 있는 조각은 방향까지 그대로이고, <b>빨간 X는 그렇게 붙어 있지 않았다</b>는 뜻입니다.',grid:'c5',opt:i=>svg(50,50,glyph(i),'기호 '+(i+1)),
+ h:['붙어 있는 조각부터 모으세요. 같은 기호가 있는 조각끼리 이으면 더 큰 조각이 됩니다.','큰 조각이 3×3 안에 들어갈 수 있는 자리는 몇 군데뿐입니다. 한 자리씩 가정해 보세요.','같은 가로줄·세로줄 단서와 X 단서로 남은 자리를 지우세요. 어긋나면 그 가정이 틀린 것입니다.'],why:()=>'조각을 이어 놓을 수 있는 자리를 하나씩 가정하고, 어긋나는 것을 지우면 한 가지 모습만 남는다.'},
+balance:{t:'고양이는 3킬로',go:()=>'상자 여섯 개의 무게는 <b>1, 2, 3, 4, 5, 6kg이 하나씩</b>입니다. 고양이는 <b>3kg</b>입니다. <b>무거운 상자부터</b> 차례로 누르세요. 크기는 무게와 상관없습니다.',grid:'c3',opt:i=>C.scales.opt(i),
+ h:['저울마다 식으로 적으세요. 고양이가 있으면 그쪽에 3을 더합니다.','“똑같다”고 적힌 저울부터 가능한 숫자 조합을 모두 적어 보세요.','여섯 상자의 합은 21입니다. 극단적인 값, 6과 1이 될 수 없는 상자를 먼저 지우세요.'],why:c=>`무게는 ${range(6).map(i=>`${BOX[i][0]} ${c.w[i]}`).join(', ')}kg이다.`},
+liars:{t:'가짜 증거 둘',go:()=>'증거 여섯 장 가운데 <b>정확히 두 장은 도둑과 맞지 않는 가짜</b>입니다. 어느 것이 가짜인지는 모릅니다. 도둑은 누구일까요?',grid:'c4',opt:(i,c)=>C.lineup.opt(i,c),memo:'사람을',
+ h:['여섯 가지는 모자, 머리색, 안경, 목도리, 가방 든 쪽, 콧수염입니다. 빵집 유리창은 좌우가 반대입니다.','사람마다 증거와 맞는 개수를 세세요. 도둑은 정확히 네 개가 맞습니다.','여섯 개가 다 맞는 사람은 도둑이 아닙니다. 다섯 개가 맞는 사람도 아닙니다.'],why:c=>`${c.ans[0]+1}번만 증거 여섯 가운데 정확히 네 개가 맞는다. 가짜는 ${c.fake.map(f=>({hat:'모자',hair:'머리색',glasses:'안경',scarf:'목도리',bag:'가방 든 쪽',mus:'콧수염'})[f]).join(', ')} 증거였다. 모두 맞는 사람은 도둑이 꾸민 함정이다.`},
+runs:{t:'연달아 세 장',go:()=>'도둑의 가방은 <b>오늘(8월 12일)</b> 사진 가운데 <b>정확히 세 장</b>에, 그것도 <b>연달아</b> 나옵니다. 가방 스물네 개 가운데 어느 것일까요?',grid:'c4',opt:i=>svg(60,62,bag24(i),'가방 '+(i+1)),memo:'가방을',
+ h:['사진을 시각 순서로 줄 세우고, 날짜부터 확인하세요.','가방마다 나온 시각을 적으세요. 색으로 나눠 맡으면 빠릅니다.','세 번 나왔지만 중간에 끊긴 가방이 많습니다. 네 번 이어진 가방도 답이 아닙니다.'],why:c=>`어제 사진을 빼면, 오늘 ${c.from}시부터 ${c.from+2}시까지 딱 세 장에 이어서 나온 가방은 하나뿐이다.`},
+vectors:{t:'길을 잃은 암호',go:()=>'기호의 뜻을 아무도 모릅니다. 대신 <b>이동 기록</b>이 있습니다. 기호마다 늘 같은 방향(동서남북)으로 <b>한 칸이나 두 칸</b> 갑니다. 뜻을 알아내 아래 암호를 <b>왼쪽부터</b> 따라가고, 도착한 칸을 누르세요.',opt:()=>'',
+ extra:c=>`<div class="o c8">${c.msg.map(s=>`<div>${svg(50,50,glyph(s),'기호')}</div>`).join('')}</div><div style="width:116px;margin:10px auto 0">${svg(80,80,compass(c.turn),'나침반')}</div>`,
+ h:['기록마다 나침반이 다릅니다. 먼저 모든 기록을 “동쪽 몇 칸, 북쪽 몇 칸”으로 바꿔 적으세요.','기호 두 개짜리 기록부터 보세요. 한 기호는 한 방향으로만 가므로 가능한 조합이 몇 개뿐입니다.','같은 기호가 든 기록끼리 빼 보세요. 뜻을 다 알아낸 뒤, 마을 지도의 나침반 방향도 확인하세요.'],why:c=>`기호의 뜻은 ${c.key.map(k=>`${GN(k.s)} ${DIR[k.d]} ${k.c}칸`).join(', ')}이었다. 마을 지도는 북쪽이 ${['위','오른쪽','아래쪽','왼쪽'][c.turn]}이다.`}});
+const GN=i=>['동그라미','네모','세모','물방울'][i>>2]+['(점)','(점 둘)','(빗금)','(십자)'][i&3];
+const HOW=['틀린 시계 계산, 한쪽 문 추적, 사라지는 잉크','설명서와 계산, 벽 조각 맞추기, 무게 추리','가짜 증거 가려내기, 시간순 비교, 암호 해독'];
+const fresh=()=>({v:'home',lv:1,k:0,n:4,code:0,me:-1,ch:0,a:[],x:[],del:false,h:0,wrong:0,ok:false,msg:'',log:[]});
 let s=fresh(),G;const load=()=>{G=s.code?gen(s.code):null};
-const clean=()=>Object.assign(s,{a:[],x:[],del:false,h:0,wrong:0,ok:false,msg:''});
-const valid=c=>/^[1-3][1-6][1-9]\d\d$/.test(c);
-function answer(c,D){const len=c.len||1,opts=c.opts.map(o=>{const i=s.a.indexOf(o),on=!c.repeat&&i>=0;return`<button id="o${o}" data-a="opt" data-v="${o}" aria-pressed="${on}" class="${s.x.includes(o)?'x':''}"${c.id==='town'?` aria-label="${Math.floor(o/6)+1}줄 ${o%6+1}칸"`:''}>${D.opt(o,c)}${on&&len>1?`<i>${i+1}</i>`:''}</button>`}).join('');
+const clean=()=>Object.assign(s,{a:[],sl:null,x:[],del:false,h:0,wrong:0,ok:false,msg:''});
+const valid=c=>/^[1-6][1-6][1-9]\d\d$/.test(c);
+function answer(c,D){const len=c.len||1,opts=c.opts.map(o=>{const i=s.a.indexOf(o),wl=c.id==='wall',on=!c.repeat&&i>=0;return`<button id="o${o}" data-a="opt" data-v="${o}" aria-pressed="${on}" class="${s.x.includes(o)?'x':''}"${c.id==='town'||c.id==='vectors'?` aria-label="${Math.floor(o/6)+1}줄 ${o%6+1}칸"`:''}>${D.opt(o,c)}${on&&len>1&&!wl?`<i>${i+1}</i>`:''}</button>`}).join('');
  return(D.memo?`<div class="row"><button id="d0" data-a="del" data-v="" aria-pressed="${!s.del}">고르기</button><button id="d1" data-a="del" data-v="1" aria-pressed="${s.del}">지우기</button></div><p style="margin:0">${memo(D.memo)}</p>`:'')
- +(c.repeat?`<div class="got">${range(len).map(i=>`<span>${s.a[i]??''}</span>`).join('')}</div>`:'')+(c.id==='town'?`<div class="town">${svg(300,300,TOWN(c),'마을 지도')}<div class="o c6">${opts}</div></div>`:`<div class="o ${D.grid}">${opts}</div>`)+(len>1?`<button class="lnk" id="clr" data-a="clr">다시 누르기</button>`:'')}
+ +(c.repeat?`<div class="got">${range(len).map(i=>`<span>${s.a[i]??''}</span>`).join('')}</div>`:'')+(c.id==='wall'?`<div class="o c3 wall">${range(9).map(i=>`<button id="w${i}" data-a="slot" data-v="${i}" aria-pressed="${s.sl===i}" aria-label="벽 ${i+1}번째 칸">${s.a[i]==null?'':svg(50,50,glyph(s.a[i]),'기호')}</button>`).join('')}</div><p style="margin:8px 0 0">기호를 누르면 빈칸에 들어갑니다. 빈칸을 먼저 누르면 그 자리에 놓이고, 놓은 기호를 누르면 빠집니다.</p>`:'')+(c.id==='town'||c.id==='vectors'?`<div class="town">${svg(300,300,TOWN(c),'마을 지도')}<div class="o c6">${opts}</div></div>`:`<div class="o ${D.grid}">${opts}</div>`)+(len>1?`<button class="lnk" id="clr" data-a="clr">다시 누르기</button>`:'')}
 const V={
 home:()=>`<h1>흩어진 그림 탐정단</h1><p>증거 그림이 폰마다 다르게 나옵니다. 서로 말로 설명해야 풀 수 있습니다. 1명에서 6명까지, 모두 한편입니다.</p>
 <div class="box"><h2>방 번호를 받았나요?</h2><p>먼저 만든 사람의 번호 다섯 자리를 누르세요.</p><input id="num" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="방 번호 다섯 자리"><p class="msg" role="status">${esc(s.msg)}</p><button class="go" style="margin-top:4px" data-a="join" id="join">들어가기</button></div>
-<h2 style="margin-top:26px">새로 시작하기</h2>${CASE.map((c,i)=>`<button class="case" id="k${i}" data-a="case" data-v="${i}" aria-pressed="${s.k===i}">${COVER[i]()}<span><b>${c.t}</b>${c.how}</span></button>`).join('')}
+<h2 style="margin-top:26px">새로 시작하기</h2><div class="row">${[['가족','한 장에 함정 하나'],['대학생','여러 단계로 엮인 추리']].map((x,i)=>`<button id="l${i}" data-a="lv" data-v="${i}" aria-pressed="${s.lv===i}" style="flex:1 1 130px;padding:8px">${x[0]}<small style="display:block;font-size:14px">${x[1]}</small></button>`).join('')}</div>${s.lv?'<p>종이와 펜을 꼭 준비하세요.</p>':''}${CASE.map((c,i)=>`<button class="case" id="k${i}" data-a="case" data-v="${i}" aria-pressed="${s.k===i}">${COVER[i]()}<span><b>${c.t}</b>${s.lv?HOW[i]:c.how}</span></button>`).join('')}
 <div class="box"><h3>폰은 몇 대인가요?</h3><div class="row">${range(6).map(i=>`<button id="n${i+1}" data-a="num" data-v="${i+1}" aria-pressed="${s.n===i+1}">${i+1}</button>`).join('')}</div><button class="go" id="make" data-a="make">방 만들기</button></div>`,
 seat:()=>`<button class="lnk" data-a="home">처음으로</button><h1>${CASE[G.k].t}</h1><div class="ev">${COVER[G.k]()}</div><p>${CASE[G.k].intro}</p>
-<div class="box"><h3>방 번호</h3><div class="code">${s.code}</div><p>${G.n>1?`다른 폰 ${G.n-1}대에서도 이 페이지를 열고 같은 번호를 누르세요.`:'혼자서 모든 증거를 봅니다.'}</p></div>
+<div class="box"><h3>방 번호 (${G.hard?'대학생':'가족'} 난이도)</h3><div class="code">${s.code}</div><p>${G.n>1?`다른 폰 ${G.n-1}대에서도 이 페이지를 열고 같은 번호를 누르세요.`:'혼자서 모든 증거를 봅니다.'}</p></div>
 <div class="box"><h3>나는 몇 번 탐정?</h3><p>서로 다른 번호를 고르세요. 번호마다 나오는 그림이 다릅니다.</p><div class="row">${range(G.n).map(i=>`<button id="s${i}" data-a="seat" data-v="${i}">${i+1}번</button>`).join('')}</div></div>`,
-play(){const c=G.ch[s.ch],D=C[c.id],mine=c.items.filter((_,i)=>i%G.n===s.me),need=c.len||1;
- return`<div class="top"><span>방 ${s.code}</span><span>${s.me+1}번 탐정</span><span>${s.ch+1}장 / 3장</span></div><h1 style="margin-top:8px">${D.t}</h1><p>${D.go}</p>
+play(){const c=G.ch[s.ch],D=C[c.id],mine=c.items.filter((_,i)=>i%G.n===s.me),need=c.len||1,has=s.a.filter(x=>x!=null).length;
+ return`<div class="top"><span>방 ${s.code}</span><span>${s.me+1}번 탐정</span><span>${s.ch+1}장 / 3장</span></div><h1 style="margin-top:8px">${D.t}</h1><p>${typeof D.go==='function'?D.go(c):D.go}</p>
  ${s.ok?`<div class="box ok" id="ok"><h2>풀었습니다!</h2><p>${D.why(c)}</p><p>다른 탐정도 자기 폰에 답을 눌러야 함께 넘어갈 수 있어요.</p><button class="go" id="next" data-a="next">${s.ch<2?'다음 장으로':'사건 마무리'}</button></div>`:''}
  <div class="box"><h2>내 폰에만 있는 증거</h2>${mine.map(i=>`<div class="ev">${EV[c.id](i)}</div>`).join('')}</div>
- <div class="box"><h2>함께 풀기</h2>${D.extra?D.extra(c):''}${answer(c,D)}${s.ok?'':`<p class="msg" role="status" id="msg">${esc(s.msg)}</p><button class="go" id="chk" data-a="check" ${s.a.length<need?'disabled':''}>정답 확인</button>`}</div>
+ <div class="box"><h2>함께 풀기</h2>${D.extra?D.extra(c):''}${answer(c,D)}${s.ok?'':`<p class="msg" role="status" id="msg">${esc(s.msg)}</p><button class="go" id="chk" data-a="check" ${has<need?'disabled':''}>정답 확인</button>`}</div>
  <div class="box"><h3>막혔나요?</h3>${D.h.slice(0,s.h).map((t,i)=>`<p class="hint"><b>힌트 ${i+1}.</b> ${t}</p>`).join('')}${s.h<3?`<button class="lnk" id="hint" data-a="hint">힌트 보기 (${3-s.h}개 남음)</button>`:''}<button class="lnk" data-a="quit" id="quit">${s.quit?'정말 나가려면 한 번 더':'게임 나가기'}</button></div>`},
 end(){const h=s.log.reduce((a,x)=>a+x.h,0),w=s.log.reduce((a,x)=>a+x.w,0),p=h+w,R=p<1?'전설의 탐정단':p<4?'일류 탐정단':p<8?'믿음직한 탐정단':'끈기의 탐정단';
- return`<h1>사건 해결!</h1><div class="ev">${COVER[G.k]()}</div><p style="font-size:19px">${CASE[G.k].end}</p><div class="box"><h2>${R}</h2><p>내 폰에서 본 힌트 ${h}개, 틀린 답 ${w}번</p><h3 style="margin-top:12px">이런 함정이 있었어요</h3><ol>${G.ch.map(c=>`<li><b>${C[c.id].t}.</b> ${C[c.id].why(c)}</li>`).join('')}</ol><button class="go" id="again" data-a="home">다른 사건 고르기</button></div><p>같은 사건도 방을 새로 만들면 범인과 답이 바뀝니다.</p>`}};
+ return`<h1>사건 해결!</h1><div class="ev">${COVER[G.k]()}</div><p style="font-size:19px">${CASE[G.k].end}</p><div class="box"><h2>${R}</h2><p>${G.hard?'대학생':'가족'} 난이도, ${s.min}분 걸림. 내 폰에서 본 힌트 ${h}개, 틀린 답 ${w}번</p><h3 style="margin-top:12px">이런 함정이 있었어요</h3><ol>${G.ch.map(c=>`<li><b>${C[c.id].t}.</b> ${C[c.id].why(c)}</li>`).join('')}</ol><button class="go" id="again" data-a="home">다른 사건 고르기</button></div><p>같은 사건도 방을 새로 만들면 범인과 답이 바뀝니다.</p>`}};
 function draw(f){const D=s.v==='home'?{bg:'#ffc93c',fg:'#1d1a2b'}:CASE[G.k],R=document.documentElement.style;R.setProperty('--bg',D.bg);R.setProperty('--fg',D.fg);$('m').innerHTML=V[s.v]();if(f)$(f)?.focus({preventScroll:true})}
 const top0=()=>{draw();scrollTo(0,0)};
 const A={
+lv(b){s.lv=+b.dataset.v;draw(b.id)},slot(b){if(s.ok)return;const v=+b.dataset.v;if(s.a[v]!=null){s.a[v]=null;s.sl=v}else s.sl=v;s.msg='';draw(b.id)},
 case(b){s.k=+b.dataset.v;draw(b.id)},num(b){s.n=+b.dataset.v;draw(b.id)},
-make(){s.code=(s.k+1)*10000+s.n*1000+100+Math.floor(Math.random()*900);load();s.v='seat';s.msg='';top0()},
+make(){s.code=(s.k+1+s.lv*3)*10000+s.n*1000+100+Math.floor(Math.random()*900);load();s.v='seat';s.msg='';top0()},
 join(){const c=$('num').value.trim();if(!valid(c)){s.msg='그런 방 번호는 없습니다. 다섯 자리를 다시 확인해 주세요.';draw();$('num').value=c;return}s.code=+c;load();s.v='seat';s.msg='';top0()},
-seat(b){s.me=+b.dataset.v;s.v='play';s.ch=0;s.log=[];clean();top0()},home(){const{k,n}=s;s=Object.assign(fresh(),{k,n});top0()},
-del(b){s.del=!!b.dataset.v;draw(b.id)},clr(){if(!s.ok)s.a=[];draw('clr')},
+seat(b){s.me=+b.dataset.v;s.v='play';s.ch=0;s.log=[];s.t0=Date.now();clean();top0()},home(){const{k,n,lv}=s;s=Object.assign(fresh(),{k,n,lv});top0()},
+del(b){s.del=!!b.dataset.v;draw(b.id)},clr(){if(!s.ok){s.a=[];s.sl=null}draw('clr')},
 opt(b){if(s.ok)return;const v=+b.dataset.v,c=G.ch[s.ch],len=c.len||1;s.msg='';if(s.del)s.x=s.x.includes(v)?s.x.filter(x=>x!==v):[...s.x,v];
- else if(c.repeat){if(s.a.length<len)s.a.push(v)}else if(s.a.includes(v))s.a=s.a.filter(x=>x!==v);else if(len===1)s.a=[v];else if(s.a.length<len)s.a.push(v);draw(b.id)},
-check(){const c=G.ch[s.ch];if(c.ans.join()===s.a.join()){s.ok=true;s.del=false;draw();$('ok').scrollIntoView({block:'center'})}else{s.wrong++;s.msg='아직 아니에요. 서로의 그림을 다시 설명해 보세요.';if((c.len||1)>1)s.a=[];draw('msg')}},
+ else if(c.id==='wall'){const i=s.a.indexOf(v);if(i>=0)s.a[i]=null;else{const e=s.sl!=null&&s.a[s.sl]==null?s.sl:range(9).find(j=>s.a[j]==null);if(e!=null){s.a[e]=v;s.sl=null}}}else if(c.repeat){if(s.a.length<len)s.a.push(v)}else if(s.a.includes(v))s.a=s.a.filter(x=>x!==v);else if(len===1)s.a=[v];else if(s.a.length<len)s.a.push(v);draw(b.id)},
+check(){const c=G.ch[s.ch];if(c.ans.join()===s.a.join()){s.ok=true;s.del=false;draw();$('ok').scrollIntoView({block:'center'})}else{s.wrong++;s.msg='아직 아니에요. 서로의 그림을 다시 설명해 보세요.';if(c.repeat)s.a=[];draw('msg')}},
 hint(){s.h++;draw('hint')},quit(){if(s.quit)return A.home();s.quit=true;draw('quit')},
-next(){s.log.push({h:s.h,w:s.wrong});clean();if(s.ch<2)s.ch++;else s.v='end';top0()}};
+next(){s.log.push({h:s.h,w:s.wrong});clean();if(s.ch<2)s.ch++;else{s.v='end';s.min=Math.max(1,Math.round((Date.now()-s.t0)/6e4))}top0()}};
 $('m').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;if(b.dataset.a!=='quit')s.quit=false;A[b.dataset.a](b);save()};
 $('m').onkeydown=e=>{if(e.target.id==='num'&&e.key==='Enter'){A.join();save()}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
