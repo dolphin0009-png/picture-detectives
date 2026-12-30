@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>흩어진 그림 탐정단</title>
+<meta name="claude:search" content="1명에서 6명이 각자 폰으로 함께 푸는 그림 추리 게임. 같은 방 번호를 누르면 폰마다 다른 증거 그림이 나오고, 서로 말로 설명해 답을 찾는다. 사건 3개, 장마다 푸는 방법이 다른 9장. 박물관 왕관 도난, 잠긴 작업실 탈출, 기차역 변장 도둑. 방탈출, 협동 퍼즐과 비슷하다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="흩어진 그림 탐정단"><meta property="og:description" content="각자 폰에 다른 증거 그림이! 서로 말로 설명해 푸는 추리 게임 (1~6명)"><meta property="og:type" content="website"><meta property="og:url" content="https://dolphin0009-png.github.io/picture-detectives/"><meta property="og:image" content="https://dolphin0009-png.github.io/picture-detectives/cover.png">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffc93c;--ink:#1d1a2b;--fg:#1d1a2b;--hot:#d92f3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);color-scheme:light;font:17px/1.55 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+main{max-width:620px;margin:auto;padding:16px 14px 48px}
+h1,h2,h3,.go,.big{font-family:"Do Hyeon","Malgun Gothic",sans-serif;font-weight:400;line-height:1.12;margin:0}
+h1{font-size:clamp(38px,11vw,54px)}h2{font-size:27px}h3{font-size:22px}p{margin:8px 0}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
+:focus-visible{outline:4px solid var(--hot);outline-offset:2px}
+svg{display:block;width:100%;height:auto}
+.box{background:#fff;color:var(--ink);border-radius:18px;padding:16px;margin-top:14px}
+.go{display:block;width:100%;border:0;border-radius:14px;background:var(--hot);color:#fff;font-size:24px;padding:13px;margin-top:14px}.go:disabled{opacity:.4;cursor:default}
+.lnk{background:none;border:0;text-decoration:underline;padding:0 12px 0 0}
+.case{display:block;width:100%;padding:0;border:4px solid var(--ink);border-radius:18px;overflow:hidden;background:#fff;color:var(--ink);text-align:left;margin-top:14px}
+.case span{display:block;padding:10px 14px 12px}.case b{font:26px "Do Hyeon","Malgun Gothic",sans-serif;display:block}
+.case[aria-pressed=true]{outline:6px solid var(--hot)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.row button{flex:1 1 38px;padding:0 4px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font-size:20px}
+.row button[aria-pressed=true]{background:var(--ink);color:#fff}
+input{width:100%;height:56px;border:3px solid var(--ink);border-radius:12px;text-align:center;font-size:28px;letter-spacing:6px;background:#fff;color:var(--ink)}
+.top{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px;align-items:center}
+.code{font:clamp(54px,19vw,92px)/1 "Do Hyeon",sans-serif;text-align:center;letter-spacing:4px;margin:6px 0}
+.ev{border-radius:12px;overflow:hidden;margin-top:12px}
+.o{display:grid;gap:6px;margin-top:10px}
+.o button{position:relative;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);padding:3px;font:19px "Do Hyeon","Malgun Gothic",sans-serif}
+.o button[aria-pressed=true]{background:#ffd9d2;border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.o button i{position:absolute;right:3px;top:3px;min-width:26px;height:26px;border-radius:13px;background:var(--hot);color:#fff;font-style:normal;line-height:26px;text-align:center}
+.o button.x{opacity:.22}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.c5{grid-template-columns:repeat(5,minmax(0,1fr))}.c6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.town{position:relative;margin-top:10px;border:4px solid var(--ink);border-radius:8px;overflow:hidden}.town .o{position:absolute;inset:0;gap:0;margin:0;grid-auto-rows:1fr}
+.town .o button{background:none;border:0;border-radius:0;min-height:0}.town .o button[aria-pressed=true]{background:#d92f3a55;box-shadow:inset 0 0 0 4px var(--hot)}
+.map{border-radius:10px}.msg{font-weight:600;min-height:27px;margin:10px 0 0}.hint{border-top:1px solid #1d1a2b30;padding-top:8px}
+.got{display:flex;justify-content:center;gap:8px;font:44px/1 "Do Hyeon",sans-serif;margin-top:8px}.got span{width:52px;height:60px;line-height:60px;text-align:center;border:3px solid var(--ink);border-radius:10px;background:#fff6d6}
+.ok{background:var(--hot);color:#fff}.ok .go{background:#fff;color:var(--ink)}
+ol{padding-left:22px;margin:8px 0}li{margin:5px 0}
+</style></head><body><main id="m"></main>
+<script>
+// 문제 만들기. 같은 방 번호면 모든 폰에서 똑같은 문제가 나온다(서버 없음). 방 번호 5자리 = 사건(1~3) + 사람 수(1~6) + 세 자리
+// 장마다 items(증거)가 6개 이상이고, i번째 증거는 (i % 사람 수)번째 사람의 폰에만 보인다
+const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const range = n => [...Array(n).keys()];
+const clockText = m => `${Math.floor(m / 60)}시 ${m % 60 ? m % 60 + '분' : '정각'}`;
+const SUSPECTS = [{ n: '관장', top: '#7b3fa0', pants: '#2f5fb3', shoes: '#d92f3a', hair: '#ddd' }, { n: '경비원', top: '#2b6b57', pants: '#2f5fb3', shoes: '#fff', hair: '#222' }, { n: '화가', top: '#ef7fa9', pants: '#8a8f99', shoes: '#d92f3a', hair: '#8a4b20' }, { n: '사진가', top: '#f2a51f', pants: '#8a8f99', shoes: '#fff', hair: '#222' }, { n: '청소부', top: '#3fa7d6', pants: '#7a4a26', shoes: '#ffd23f', hair: '#e2b04a' }];
+const ROOMS = ['공룡', '로봇', '로켓', '물고기', '도자기', '왕관', '나비', '탈', '돛단배', '북', '피라미드', '별'], CROWN = 5;
+// 일곱 토막 숫자: 0 위, 1 오른쪽 위, 2 오른쪽 아래, 3 아래, 4 왼쪽 아래, 5 왼쪽 위, 6 가운데
+const SEG = { 0: [0, 1, 2, 3, 4, 5], 2: [0, 1, 6, 4, 3], 5: [0, 5, 6, 2, 3], 6: [0, 5, 4, 3, 2, 6], 8: [0, 1, 2, 3, 4, 5, 6], 9: [0, 1, 2, 3, 5, 6] }, FLIP = { 0: 0, 2: 2, 5: 5, 6: 9, 8: 8, 9: 6 };
+const WIRE = [['빨간', '#d92f3a'], ['파란', '#2f6fd0'], ['노란', '#f5c518'], ['초록', '#2e9e57'], ['하얀', '#ffffff']];
+const BOX = [['빨강', '#d92f3a'], ['파랑', '#2f6fd0'], ['노랑', '#f5c518'], ['초록', '#2e9e57'], ['보라', '#8a4fc0'], ['하양', '#ffffff']];
+const FEAT = { hat: 3, hair: 3, glasses: 2, scarf: 3, bag: 2, mus: 2 }, DIR = ['북', '동', '남', '서'], STEP = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+
+function gen(code) {
+  const k = Math.floor(code / 10000) - 1, n = Math.floor(code / 1000) % 10, r = rng(code * 7919), ri = m => Math.floor(r() * m);
+  const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = ri(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  return { code, k, n, ch: [[clocks, blackout, film], [wires, strips, scales], [lineup, bags, town]][k].map(f => { const c = f(); c.items = mix(c.items); if (f === wires) c.items.sort((a, b) => a.page - b.page); return c; }) };
+
+  function clocks() { // 거울에 비친 시계
+    const t = mix(range(12)).slice(0, 6).sort((a, b) => a - b).map(i => 480 + i * 10), last = 1 + ri(3), other = mix(range(6).filter(i => i !== last))[0];
+    return { id: 'clocks', items: t.map((m, i) => ({ t: m, crown: i <= last, mirror: i === last || i === other })), opts: range(12).map(i => 480 + i * 10), ans: [t[last]] };
+  }
+  function blackout() { // 정전 전과 뒤의 사진 사이에 왕관 방을 지날 수 있었던 사람
+    for (;;) {
+      const near = mix([1, 4, 6, 9]), D = near.slice(0, 3), doors = [];
+      for (let i = 0; i < 12; i++) for (const j of [i % 4 < 3 ? i + 1 : -1, i + 4 < 12 ? i + 4 : -1]) if (j > 0 && (i === CROWN || j === CROWN ? D.includes(i) || D.includes(j) : r() < .72)) doors.push([i, j]);
+      const adj = i => doors.filter(d => d.includes(i)).map(d => d[0] === i ? d[1] : d[0]), two = i => new Set([i, ...adj(i), ...adj(i).flatMap(adj)]);
+      const far = range(12).filter(i => i !== CROWN && !D.includes(i)), who = mix(range(5)), F1 = mix(far), F2 = mix(far), A = mix(D), B = mix(D);
+      const from = [], to = []; who.forEach((w, i) => { from[w] = i < 3 ? A[i] : F1[i]; to[w] = i === 0 ? B[0] : i < 3 ? F2[i] : B[i - 2]; });
+      if (from.some((f, i) => f === to[i] || !two(f).has(to[i])) || ![...from, ...to].includes(near[3])) continue;
+      return { id: 'blackout', doors, items: range(5).flatMap(w => [{ who: w, room: from[w], after: false }, { who: w, room: to[w], after: true }]), opts: range(5), ans: [who[0]], from, to };
+    }
+  }
+  function film() { // 여섯 장을 겹치면 숫자, 그런데 거꾸로 놓여 있다
+    let c; do c = range(3).map(() => [0, 2, 5, 6, 8, 9][ri(6)]); while (c.join() === [...c].reverse().map(d => FLIP[d]).join() || !c.some(d => d === 6 || d === 9) || new Set(c).size < 3);
+    const lit = mix(c.flatMap((d, i) => SEG[d].map(s => [i, s])));
+    return { id: 'film', items: range(6).map(i => ({ seg: lit.filter((_, j) => j % 6 === i) })), opts: range(10), len: 3, repeat: true, ans: c };
+  }
+  function wires() { // 한 사람은 기계, 나머지는 설명서
+    let end; do end = mix(range(6)); while (end.some((e, i) => e === i));
+    const col = range(6).map(() => ri(5)), lamp = ri(2), cat = ri(2), bat = 1 + ri(3), t1 = mix([2, 3]), t2 = mix([4, 5]), t3 = mix([4, 5]);
+    if (r() < .5) { const [a, b] = mix(range(6)); col[a] = col[b] = 0; }
+    const L4 = mix(range(6)).slice(0, 3), L5 = [L4[1], L4[2], L4[0]].map((x, i) => i ? x : mix(range(6).filter(y => !L4.includes(y)))[0]);
+    const p = lamp ? t1[0] : t1[1], q = p === 2 ? (col.filter(c => !c).length >= 2 ? t2[0] : t2[1]) : cat ? t3[0] : t3[1], w = (q === 4 ? L4 : L5)[bat - 1];
+    return { id: 'wires', items: [{ page: 0, col, end, lamp, cat, bat }, { page: 1, q: '전구에 불이 켜져 있나요?', yes: t1[0], no: t1[1] }, { page: 2, q: '빨간 전선이 두 줄 이상인가요?', yes: t2[0], no: t2[1] }, { page: 3, q: '고양이 스티커가 있나요?', yes: t3[0], no: t3[1] }, { page: 4, cut: L4 }, { page: 5, cut: L5 }], opts: range(6), ans: [end[w]], path: [1, p, q], wire: w };
+  }
+  function strips() { // 네 기호가 모두 있는 띠는 하나뿐
+    const all = mix(range(16)), S = all.slice(0, 6), key = mix(range(6)).slice(0, 4).sort((a, b) => a - b).map(i => S[i]);
+    const items = [{ s: S }, ...range(5).map(i => ({ s: mix([...mix(key).slice(0, i < 4 ? 3 : 2), ...mix(range(16).filter(x => !key.includes(x)))].slice(0, 6)) }))];
+    return { id: 'strips', items, opts: mix(key), len: 4, ans: key };
+  }
+  function scales() { // 무게 순서. 고양이가 올라앉은 저울은 믿을 수 없다
+    const o = mix(range(6)), items = range(5).map(i => ({ down: o[i], up: o[i + 1], left: ri(2) })), i = ri(4);
+    items.push({ down: o[i + 2], up: o[i], left: ri(2), cat: true });
+    return { id: 'scales', items, opts: range(6), len: 6, ans: o };
+  }
+  function lineup() { // 24명 가운데 한 명. 닮은 사람 여섯은 한 가지만 다르다
+    const F = Object.keys(FEAT), pick = () => Object.fromEntries(F.map(f => [f, ri(FEAT[f])])), diff = (a, b) => F.filter(f => a[f] !== b[f]).length, T = pick(), L = [T, ...F.map(f => ({ ...T, [f]: (T[f] + 1 + ri(FEAT[f] - 1)) % FEAT[f] }))];
+    while (L.length < 24) { const p = pick(); if (diff(p, T) > 1 && L.every(q => diff(p, q))) L.push(p); }
+    const people = mix(L); return { id: 'lineup', people, items: F.map(f => ({ f, v: T[f] })), opts: range(24), ans: [people.indexOf(T)] };
+  }
+  function bags() { // 오늘 찍은 사진 다섯 장에 모두 나온 가방. 한 장은 어제 사진
+    const all = mix(range(16)), t = all[0], rest = all.slice(1), items = range(5).map(i => ({ day: 12, b: mix(range(16).filter(x => !rest.slice(i * 3, i * 3 + 3).includes(x))) }));
+    const miss = [t, ...mix(rest).slice(0, 2)]; items.push({ day: 11, b: mix(range(16).filter(x => !miss.includes(x))) });
+    return { id: 'bags', items, opts: range(16), ans: [t] };
+  }
+  function town() { // 기호 암호로 길 찾기. 지도의 북쪽이 위가 아니다
+    for (;;) {
+      const g = mix(range(16)).slice(0, 6), key = g.map(s => ({ s, d: ri(4), c: 1 + ri(2) })), turn = 1 + ri(3), st = [ri(6), ri(6)], walk = tn => { const p = [...st], path = [[...p]]; key.forEach(q => { const [x, y] = STEP[(q.d + tn) % 4]; p[0] += x * q.c; p[1] += y * q.c; path.push([...p]); }); return path; };
+      const P = walk(turn), ok = p => p.every(v => v >= 0 && v < 6), e = P[6], id = e[0] + e[1] * 6, s = st[0] + st[1] * 6; if (!P.every(ok) || Math.abs(e[0] - st[0]) + Math.abs(e[1] - st[1]) < 2) continue;
+      const w = walk(0)[6], house = new Set([id, ...(ok(w) ? [w[0] + w[1] * 6] : [])]); while (house.size < 13) { const h = ri(36); if (h !== s) house.add(h); }
+      return { id: 'town', msg: g, turn, st: s, house: mix(house).map(h => [h, ri(5)]), items: key, opts: range(36), ans: [id], naive: w };
+    }
+  }
+}
+
+
+// 증거 그림. 모두 SVG 문자열을 돌려준다
+let uid = 0; const K = '#1d1a2b', SKIN = '#ffd9b8';
+const svg = (w, h, s, label, c = '') => `<svg viewBox="0 0 ${w} ${h}" class="${c}" role="img" aria-label="${label}">${s}</svg>`;
+const g = (x, y, s, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+const txt = (x, y, t, z = 16, f = K, a = 'middle') => `<text x="${x}" y="${y}" font-size="${z}" fill="${f}" text-anchor="${a}" font-family="Do Hyeon,Malgun Gothic,sans-serif">${t}</text>`;
+const O = `stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const ICON = [
+  `<path fill="#6fae5a" ${O} d="M4 34q2-14 14-14 4-14 14-14 6 0 6 6l-9 3q-2 12-7 19h-4l-1-6-4 6H9l1-5z"/><circle cx="32" cy="11" r="1.8"/>`,
+  `<path fill="#9fb4c4" ${O} d="M9 14h22v20H9zM20 14V6"/><circle cx="20" cy="5" r="3" fill="#d92f3a"/><circle cx="15" cy="22" r="3"/><circle cx="25" cy="22" r="3"/><path ${O} d="M15 29h10"/>`,
+  `<path fill="#fff" ${O} d="M20 3q9 10 7 25H13Q11 13 20 3z"/><path fill="#d92f3a" ${O} d="m13 20-6 11h6M27 20l6 11h-6"/><path fill="#f2a51f" d="M15 31h10l-5 8z"/><circle cx="20" cy="17" r="4" fill="#3fa7d6"/>`,
+  `<path fill="#f28a3c" ${O} d="M5 20q12-16 24 0-12 16-24 0zM28 20l9-8v16z"/><circle cx="13" cy="18" r="2.2"/>`,
+  `<path fill="#4f86c6" ${O} d="M15 5h10l-2 7q11 4 9 14-2 10-7 10H15q-5 0-7-10-2-10 9-14z"/><path stroke="#fff" stroke-width="3" d="M10 23h20"/>`,
+  `<path fill="#ffc21a" ${O} d="m5 32-1-20 9 8 7-14 7 14 9-8-1 20z"/><circle cx="20" cy="26" r="3" fill="#d92f3a"/>`,
+  `<path fill="#ef7fa9" ${O} d="M20 20Q12 2 4 9t16 11Q8 26 10 33t10-13q8 20 10 13T20 20q24-4 16-11T20 20z"/><path ${O} d="M20 14v14"/>`,
+  `<path fill="#e8c08a" ${O} d="M7 7q13-6 26 0 2 28-13 30Q5 35 7 7z"/><path ${O} d="M12 17h6M22 17h6M14 28q6 5 12 0"/>`,
+  `<path fill="#a3673a" ${O} d="M4 27h32l-6 9H10z"/><path fill="#fff" ${O} d="M19 4v20H6zM23 9v15h9z"/>`,
+  `<path fill="#c8453a" ${O} d="M6 12v17q14 8 28 0V12"/><ellipse cx="20" cy="12" rx="14" ry="6" fill="#fff3d6" ${O}/><path ${O} d="m9 3 9 8M32 3l-9 8"/>`,
+  `<path fill="#e5bd62" ${O} d="M20 5 37 34H3z"/><path ${O} stroke-width="2.5" d="M13 17h14M8 26h24"/>`,
+  `<path fill="#8a6be0" ${O} d="m20 3 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/>`];
+const crown = (x, y, k) => g(x, y, ICON[5], k);
+const clock = (m, x, y, r) => { const h = m / 720 * 360, n = m % 60 * 6; return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${K}" stroke-width="5"/>` + [...Array(12).keys()].map(i => `<path stroke="${K}" stroke-width="${i % 3 ? 2 : 4}" d="M${x} ${y - r + 5}v${i % 3 ? 5 : 8}" transform="rotate(${i * 30} ${x} ${y})"/>`).join('') + `<circle cx="${x}" cy="${y - r + 20}" r="3.5" fill="#d92f3a"/><path stroke="${K}" stroke-width="7" stroke-linecap="round" d="M${x} ${y}v${-r * .45}" transform="rotate(${h} ${x} ${y})"/><path stroke="${K}" stroke-width="4" stroke-linecap="round" d="M${x} ${y}v${-r * .72}" transform="rotate(${n} ${x} ${y})"/><circle cx="${x}" cy="${y}" r="5"/>`; };
+// 전신
+const full = s => `<path fill="${s.pants}" ${O} d="M24 92h32l2 46H43l-3-30-3 30H22z"/><path fill="${s.shoes}" ${O} d="M12 148q0-11 12-11h12v11zM68 148q0-11-12-11H44v11z"/><path fill="${s.top}" ${O} d="M18 98V68q2-14 22-14t22 14v30z"/><path fill="none" ${O} d="M27 74v20M53 74v20"/><circle cx="40" cy="32" r="21" fill="${SKIN}" ${O}/><path fill="${s.hair}" ${O} d="M18 32Q16 8 40 8t22 24q-8-12-22-12T18 32z"/><circle cx="33" cy="34" r="2.6"/><circle cx="47" cy="34" r="2.6"/><path fill="none" ${O} stroke-width="3" d="M35 43q5 4 10 0"/>`;
+// 24명 얼굴. part에 든 것만 그린다
+const HAIR = ['#2a2430', '#96531f', '#eebf45'], SCARF = ['#d92f3a', '#2f6fd0', '#2e9e57'], COAT = '#c9b79c';
+const HAT = ['', `<path fill="#5b4a72" ${O} d="M8 34q42 10 84 0-6-7-18-7 0-22-24-22T26 27q-12 0-18 7z"/>`, `<path fill="#5b4a72" ${O} d="M25 34Q23 8 50 8t25 26z"/><path fill="#fff" ${O} d="M22 30h56v9H22z"/><circle cx="50" cy="6" r="8" fill="#fff" ${O}/>`];
+const face = (p, part = 'all') => { const has = x => part === 'all' || part.includes(x);
+  return (has('bag') ? `<path fill="#a3532f" ${O} d="${p.bag ? 'M80 104h18v22H80zM84 104v-8h10v8' : 'M2 104h18v22H2zM6 104v-8h10v8'}"/>` : '') + (has('body') ? `<path fill="${COAT}" ${O} d="M18 128q0-36 32-36t32 36z"/>` : '') + (has('hair') ? `<path fill="${HAIR[p.hair]}" ${O} d="M23 70Q18 22 50 22t27 48z"/>` : '')
+    + (has('head') ? `<circle cx="50" cy="55" r="24" fill="${SKIN}" ${O}/>` : '') + (has('hair') ? `<path fill="${HAIR[p.hair]}" ${O} d="M26 50Q26 26 50 26t24 24q-12-10-24-10T26 50z"/>` : '')
+    + (has('eyes') ? `<circle cx="41" cy="57" r="3"/><circle cx="59" cy="57" r="3"/>` : '') + (has('eyes') && p.glasses ? `<g fill="#ffffff66" ${O} stroke-width="3"><circle cx="41" cy="57" r="8.5"/><circle cx="59" cy="57" r="8.5"/></g>` : '')
+    + (has('mouth') ? (p.mus ? `<path fill="${K}" d="M50 66q-9-5-14 4 8 3 14-1 6 4 14 1-5-9-14-4z"/>` : `<path fill="none" ${O} stroke-width="3" d="M44 69q6 4 12 0"/>`) : '') + (has('scarf') ? `<path fill="${SCARF[p.scarf]}" ${O} d="M30 80q20 10 40 0v12q-20 9-40 0zM56 92l10-2v24H54z"/>` : '') + (has('hat') ? HAT[p.hat] : ''); };
+const dark = (s, c) => s.replace(/(fill|stroke)="(?!none)[^"]*"/g, `$1="${c}"`);
+// 가방 16개: 색 4 × 모양 2 × 무늬 2
+const BAGC = ['#d92f3a', '#2f6fd0', '#f5c518', '#ef7fa9'];
+const bag = i => { const c = BAGC[i >> 2]; return (i >> 1 & 1 ? `<path fill="none" ${O} d="M24 12V4h12v8"/><path fill="${c}" ${O} d="M12 54V26q0-14 18-14t18 14v28z"/><path fill="${c}" ${O} d="M17 40h26v14H17z"/>` : `<path fill="none" ${O} d="M22 14V3h16v11"/><path fill="${c}" ${O} d="M10 14h40v38H10z"/><circle cx="18" cy="56" r="4"/><circle cx="42" cy="56" r="4"/>`) + (i & 1 ? `<path fill="#fff" stroke="${K}" stroke-width="2" d="m30 19 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>` : `<circle cx="30" cy="29" r="8" fill="#fff" stroke="${K}" stroke-width="2"/><circle cx="30" cy="29" r="3"/>`); };
+// 기호 16개: 바깥 모양 4 × 안쪽 표시 4
+const glyph = i => `<g fill="#fff" ${O}>${['<circle cx="25" cy="25" r="19"/>', '<path d="M7 7h36v36H7z"/>', '<path d="M25 4 46 42H4z"/>', '<path d="M25 3q20 20 17 29-4 13-17 13T8 32Q5 23 25 3z"/>'][i >> 2]}</g>` + g(25, i >> 2 > 1 ? 30 : 25, [`<circle r="5"/>`, `<circle cx="-6" r="3.6"/><circle cx="6" r="3.6"/>`, `<path ${O} d="m-7 5 14-10"/>`, `<path ${O} d="M-7 0H7M0-7V7"/>`][i & 3]);
+const cat = `<path fill="#f28a3c" ${O} d="M6 44q-3-22 12-24L16 6l9 7h9l9-7-2 14q12 4 10 24z"/><circle cx="24" cy="22" r="2.4"/><circle cx="36" cy="22" r="2.4"/><path ${O} fill="none" stroke-width="3" d="m27 28 3 2 3-2M51 40q12-2 8-16"/>`;
+const SIZE = [30, 40, 34, 44, 38, 48], box = i => { const z = SIZE[i]; return `<path fill="${BOX[i][1]}" ${O} d="M${-z / 2} ${-z}h${z}v${z}h${-z}z"/><path ${O} fill="none" d="M0 ${-z}v${z}M${-z / 2} ${-z * .55}h${z}"/>`; };
+const HOUSE = ['<path fill="#fff3d6" d="M10 22h30v22H10z" S/><path fill="#d92f3a" d="M5 24 25 6l20 18z" S/>', '<path fill="#bfe0f2" d="M13 6h24v38H13z" S/><path d="M20 15h10M20 24h10M20 33h10" S/>', '<path fill="#a3673a" d="M22 30h6v14h-6z" S/><circle cx="25" cy="20" r="15" fill="#4d9b46" S/>', '<path fill="#fff" d="M18 16h14v28H18z" S/><path fill="#2f6fd0" d="m14 17 11-13 11 13z" S/><circle cx="25" cy="25" r="4" S/>', '<path fill="#9fd4ee" d="M7 34q18 14 36 0l-4 10H11z" S/><path fill="none" d="M25 34V14q-10-4-12 10M25 14q10-4 12 10" S/>'].map(s => s.replaceAll(' S/>', ` stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`));
+
+const MAP = c => svg(400, 300, `<path fill="#f4ead2" d="M0 0h400v300H0z"/>` + range(12).map(i => { const x = i % 4 * 100, y = Math.floor(i / 4) * 100; return `<path fill="${i === CROWN ? '#ffe08a' : 'none'}" stroke="${K}" stroke-width="6" d="M${x} ${y}h100v100H${x}z"/>${g(x + 26, y + 20, ICON[i], 1.2)}`; }).join('') + c.doors.map(([a, b]) => { const x = a % 4 * 100, y = Math.floor(a / 4) * 100; return `<path stroke="#e0523f" stroke-width="14" d="${b === a + 1 ? `M${x + 100} ${y + 34}v32` : `M${x + 34} ${y + 100}h32`}"/>`; }).join(''), '박물관 지도. 빨간 곳이 문', 'map');
+const TOWN = c => { const at = i => [i % 6 * 50, Math.floor(i / 6) * 50]; return `<path fill="#d9ecc0" d="M0 0h300v300H0z"/><path stroke="#fff" stroke-width="3" d="${range(7).map(i => `M${i * 50} 0v300M0 ${i * 50}h300`).join('')}"/>` + c.house.map(([h, t]) => g(...at(h), HOUSE[t])).join('') + g(...at(c.st), `<circle cx="25" cy="25" r="21" fill="#d92f3a" stroke="${K}" stroke-width="3"/>${txt(25, 31, '출발', 17, '#fff')}`); };
+const compass = t => `<g transform="rotate(${t * 90} 40 40)"><circle cx="40" cy="40" r="36" fill="#fff" stroke="${K}" stroke-width="4"/><path fill="#d92f3a" stroke="${K}" stroke-width="3" d="m40 25 8 16H32z"/><path fill="#fff" stroke="${K}" stroke-width="3" d="m40 66 8-25H32z"/></g>` + (([x, y]) => txt(40 + x * 25, 45 + y * 25, '북', 15))(STEP[t]);
+const seg = (s, x, on) => { const [a, b, c, d] = [[0, 0, 40, 0], [40, 0, 40, 40], [40, 40, 40, 80], [0, 80, 40, 80], [0, 40, 0, 80], [0, 0, 0, 40], [0, 40, 40, 40]][s], h = a !== c ? 7 : 0, v = b !== d ? 7 : 0; return `<path stroke="${on ? '#e0357a' : '#1d1a2b'}" stroke-opacity="${on ? 1 : .13}" stroke-width="${on ? 12 : 7}" stroke-linecap="round" d="M${x + a + h} ${70 + b + v}L${x + c - h} ${70 + d - v}"/>`; };
+
+const EV = { // 증거 한 장
+  clocks: i => svg(320, 220, `<path fill="#254b5a" d="M0 0h320v220H0z"/><g ${i.mirror ? 'transform="translate(320 0) scale(-1 1)"' : ''}><path fill="#17323d" d="M0 178h320v42H0z"/><path fill="#2e9e57" stroke="${K}" stroke-width="4" d="M16 16h70v34H16z"/>${txt(51, 41, '출구', 23, '#fff')}${clock(i.t, 92, 112, 52)}<path fill="#e9e2d0" ${O} d="M196 138h84v64h-84z"/><path fill="#cfe9f2" fill-opacity=".35" ${O} d="M202 58h72v80h-72z"/>${i.crown ? crown(206, 76, 1.55) : `<path stroke="#fff" stroke-width="3" stroke-dasharray="6 6" fill="none" d="M214 128h48"/>`}</g>${i.mirror ? '<path stroke="#fff" stroke-opacity=".3" stroke-width="12" d="m250 0-90 220M290 0l-90 220"/>' : ''}<path fill="none" stroke="${i.mirror ? '#c99a3b' : '#0d1c22'}" stroke-width="12" d="M0 0h320v220H0z"/>`, `왕관 방 사진. 왕관이 ${i.crown ? '있다' : '없다'}`),
+  blackout: i => svg(320, 220, `<path fill="${i.after ? '#33415c' : '#f0dcae'}" d="M0 0h320v220H0z"/><path fill="${i.after ? '#1d2740' : '#c99a5f'}" d="M0 176h320v44H0z"/><path fill="#fff" ${O} d="M22 38h104v104H22z"/>${g(30, 46, ICON[i.room], 2.2)}${i.after ? (id => `<clipPath id="${id}"><path d="M150 122h150v82H150z"/></clipPath><g clip-path="url(#${id})">${g(158, -28, full(SUSPECTS[i.who]), 1.5)}</g><path fill="#0f1526" d="M140 0h180v122H140z"/>${txt(230, 68, '카메라 고장', 20, '#8fa0c8')}`)('c' + ++uid) : g(190, 30, full(SUSPECTS[i.who]), 1.12)}<path fill="${K}" d="M8 184h118v28H8z"/>${txt(67, 205, i.after ? '정전 뒤' : '정전 전', 19, i.after ? '#8fd3ff' : '#ffd23f')}`, `${i.after ? '정전 뒤' : '정전 전'}, ${ROOMS[i.room]} 방`),
+  film: i => svg(320, 220, `<path fill="#fff" d="M0 0h320v220H0z"/><path fill="#d6ecf3" stroke="${K}" stroke-width="4" d="M14 14h292v192H14z"/><g transform="rotate(180 160 110)">${txt(160, 46, '▲ 위', 22)}${range(3).map(d => range(7).map(s => seg(s, 60 + d * 80, i.seg.some(q => q[0] === d && q[1] === s))).join('')).join('')}</g>`, '투명 필름 한 장'),
+  wires: i => i.page ? svg(320, 220, `<path fill="#fff8e6" stroke="${K}" stroke-width="5" d="M10 10h300v200H10z"/>${txt(160, 44, i.page + '쪽', 26, '#b8472a')}` + (i.q ? txt(160, 88, i.q, 21) + [[24, i.yes, '네', '#cfe8b8'], [170, i.no, '아니요', '#f6c9bd']].map(([x, p, t, c]) => `<path fill="${c}" ${O} d="M${x} 116h126v74H${x}z"/>${txt(x + 63, 146, t, 20)}${txt(x + 63, 176, p + '쪽으로', 22)}`).join('') : txt(160, 74, '건전지 수를 세고 전선을 고르세요', 18) + i.cut.map((w, b) => range(b + 1).map(q => `<path fill="#5aa9d6" ${O} stroke-width="3" d="M${28 + q * 22} ${92 + b * 38}h14v24h-14zM${32 + q * 22} ${92 + b * 38}v-4h6v4"/>`).join('') + txt(120, 112 + b * 38, `왼쪽 ${w + 1}번에서 나온 전선`, 20, K, 'start')).join('')), `설명서 ${i.page}쪽`)
+    : svg(320, 330, `<path fill="#8c94a3" stroke="${K}" stroke-width="6" d="M4 4h312v322H4z"/><circle cx="52" cy="46" r="24" fill="${i.lamp ? '#ffe25a' : '#4a4f5e'}" ${O}/>${i.lamp ? '<path stroke="#ffe25a" stroke-width="5" stroke-linecap="round" d="M18 24l-6-5M86 24l6-5M52 13V9"/>' : ''}${range(i.bat).map(b => `<path fill="#5aa9d6" ${O} d="M${112 + b * 30} 26h20v44h-20zM${118 + b * 30} 26v-7h8v7"/>`).join('')}${i.cat ? `<circle cx="264" cy="46" r="33" fill="#fff" ${O}/>` + g(236, 22, cat, .85) : `<circle cx="264" cy="46" r="33" fill="#fff" ${O}/>` + g(236, 21, ICON[11], 1.35)}<path fill="#3a3f4d" d="M16 88h288v228H16z"/>` + i.col.map((c, w) => { const y = 110 + w * 37, z = 110 + i.end[w] * 37, d = `M50 ${y}C150 ${y} 170 ${z} 270 ${z}`; return `<path fill="none" stroke="${K}" stroke-width="13" d="${d}"/><path fill="none" stroke="${WIRE[c][1]}" stroke-width="8" d="${d}"/>`; }).join('') + range(6).map(w => `<circle cx="36" cy="${110 + w * 37}" r="14" fill="#fff" ${O}/>${txt(36, 116 + w * 37, w + 1, 18)}<circle cx="284" cy="${110 + w * 37}" r="14" fill="#ffd23f" ${O}/>${txt(284, 116 + w * 37, 'ABCDEF'[w], 18)}`).join(''), '전선이 얽힌 기계'),
+  strips: i => svg(320, 400, `<path fill="#7a4a2a" d="M0 0h320v400H0z"/><path fill="#f3dfb6" ${O} d="M104 10h112v380H104z"/>${txt(52, 40, '위', 26, '#f3dfb6')}<path ${O} style="stroke:#f3dfb6" fill="none" d="M52 56v290m-14-14 14 14 14-14"/>` + i.s.map((s, j) => g(132, 20 + j * 61, glyph(s), 1.12)).join(''), '기호 여섯 개가 새겨진 띠'),
+  scales: i => { const L = i.left ? i.down : i.up, R = i.left ? i.up : i.down, t = i.left ? 1 : -1, y = d => 104 + d * 24; return svg(320, 220, `<path fill="#f0c9a0" d="M0 0h320v220H0z"/><path fill="#b9774a" d="M0 194h320v26H0z"/><path fill="#6b7280" ${O} d="M154 64h12v112h24v18h-60v-18h24z"/><path stroke="${K}" stroke-width="10" stroke-linecap="round" d="M72 ${64 + t * 22}L248 ${64 - t * 22}"/><circle cx="160" cy="64" r="10" fill="#ffd23f" ${O}/>` + [[72, t, L], [248, -t, R]].map(([x, d, b]) => `<path stroke="${K}" stroke-width="3" fill="none" d="M${x} ${64 + d * 22}L${x - 52} ${y(d) + 44}M${x} ${64 + d * 22}L${x + 52} ${y(d) + 44}"/><path fill="#d8dde6" ${O} d="M${x - 60} ${y(d) + 44}h120q-10 16-60 16t-60-16z"/>${g(x + (i.cat && d > 0 ? -24 : 0), y(d) + 42, box(b))}${i.cat && d > 0 ? g(x + 2, y(d) - 1, cat, .95) : ''}`).join(''), `저울: ${BOX[i.down][0]} 쪽이 내려감${i.cat ? ', 고양이가 앉아 있음' : ''}`); },
+  lineup: ({ f, v }) => { const id = 'c' + ++uid, p = { [f]: v }, S = { hat: () => `<path fill="#e8b45a" d="M0 0h320v220H0z"/><path fill="#ffe9ae" d="M0 220 60 0h200l60 220z"/>${g(70, 22, dark(face({ ...p, hair: 0 }, ['head', 'hat', 'body']), '#4a3423'), 1.75)}`, hair: () => `<path fill="#e9e4f5" d="M0 0h320v220H0z"/><path ${O} stroke-width="16" d="m218 156 62 50"/><circle cx="160" cy="104" r="88" fill="#fff" stroke="${K}" stroke-width="10"/><g fill="none" stroke-linecap="round"><path stroke="${K}" stroke-width="17" d="M96 130q30-90 60-26t64-34"/><path stroke="${HAIR[v]}" stroke-width="11" d="M96 130q30-90 60-26t64-34"/></g>`,
+      glasses: () => `<path fill="#6d3f2a" d="M0 0h320v220H0z"/><path stroke="#4d2a1b" stroke-width="5" d="M80 0v220M240 0v220"/><clipPath id="${id}"><path d="M40 70h240v80H40z"/></clipPath><path d="M40 70h240v80H40z"/><g clip-path="url(#${id})">${g(-40, -118, face(p, ['head', 'eyes']), 4)}</g><path fill="none" stroke="#d9a441" stroke-width="10" d="M40 70h240v80H40z"/>`, scarf: () => `<path fill="#3f6b5c" d="M0 0h320v220H0z"/><circle cx="160" cy="110" r="100" fill="#d9a441" ${O}/><clipPath id="${id}"><path d="M160 34a44 44 0 0 1 24 80l16 78h-80l16-78a44 44 0 0 1 24-80z"/></clipPath><g clip-path="url(#${id})"><path fill="#fff" d="M0 0h320v220H0z"/>${g(20, -160, face(p, ['body', 'scarf']), 2.8)}</g>`,
+      bag: () => `<path fill="#b9553c" d="M0 0h320v220H0z"/><path fill="#9fc3cf" ${O} d="M20 20h280v184H20z"/><g transform="translate(320 0) scale(-1 1)">${txt(160, 56, '빵집', 32, '#5e3a20')}<clipPath id="${id}"><path d="M22 64h276v138H22z"/></clipPath><g clip-path="url(#${id})">${g(70, -34, `<path fill="#4a3b63" ${O} d="M-6 94Q2 58 50 58t56 36z"/>` + face(p, ['bag', 'body']), 1.85)}</g></g><path stroke="#fff" stroke-opacity=".45" stroke-width="12" d="m90 20-56 150M126 20 60 200"/>`,
+      mus: () => `<path fill="#46506b" d="M0 0h320v220H0z"/><clipPath id="${id}"><path d="m50 70 22-14 26 16 24-18 28 18 26-16 24 16 26-16 44 14v128H50z"/></clipPath><path fill="#fff" d="m42 62 30-16 26 16 24-18 28 18 26-16 24 16 26-16 52 14v148H42z"/><g clip-path="url(#${id})"><path fill="#cfe3ea" d="M0 0h320v220H0z"/>${g(-40, -165, face(p, ['head', 'mouth']), 4)}</g>` };
+    return svg(320, 220, S[f](), { hat: '벽에 비친 그림자', hair: '돋보기로 본 머리카락', glasses: '우편함 틈으로 본 눈', scarf: '열쇠 구멍으로 본 목', bag: '빵집 유리창에 비친 모습', mus: '찢어진 사진의 아래쪽' }[f]); },
+  bags: i => svg(320, 290, `<path fill="#cfd6df" d="M0 0h320v290H0z"/><path fill="#5b6472" d="M0 62h320v72H0zM0 136h320v72H0zM0 210h320v72H0z"/><path fill="#fff" ${O} d="M10 8h118v40H10z"/>${txt(69, 36, `8월 ${i.day}일`, 24, '#c0392b')}${txt(230, 36, '짐 찾는 곳', 22)}` + i.b.map((b, j) => { const top = Math.ceil(i.b.length / 3), R = Math.floor(j / top); return g(8 + j % top * 62, 68 + R * 74, bag(b), .98); }).join(''), `8월 ${i.day}일 가방 사진`),
+  town: i => svg(320, 150, `<path fill="#fff8e6" stroke="${K}" stroke-width="5" d="M8 8h304v134H8z"/>${g(34, 28, glyph(i.s), 1.9)}<path ${O} d="M146 75h30m-11-11 11 11-11 11"/>${txt(242, 72, DIR[i.d] + '쪽으로', 28)}${txt(242, 112, i.c + '칸', 32, '#c0392b')}`, '기호 뜻풀이'),
+};
+const COVER = [() => svg(320, 200, `<path fill="#254b5a" d="M0 0h320v200H0z"/><path fill="#ffe9a3" fill-opacity=".35" d="M20 200 150 20l130 180z"/><path fill="#17323d" d="M0 170h320v30H0z"/><path fill="#e9e2d0" ${O} d="M112 122h96v60h-96z"/><path fill="#cfe9f2" fill-opacity=".4" ${O} d="M118 36h84v86h-84z"/>${crown(122, 48, 1.8)}${clock(620, 52, 52, 34)}${g(236, 48, dark(full(SUSPECTS[0]), '#0c1a20'), .9)}<g fill="#fff"><circle cx="265" cy="78" r="5"/><circle cx="280" cy="78" r="5"/></g>`, '밤의 박물관과 왕관'),
+  () => svg(320, 200, `<path fill="#c8623f" d="M0 0h320v200H0z"/><path fill="#7a3a22" d="M0 176h320v24H0z"/><path fill="#6d3f2a" stroke="${K}" stroke-width="6" d="M98 14h124v164H98z"/><circle cx="160" cy="96" r="36" fill="#d9a441" ${O}/>${g(135, 71, glyph(5))}${[1, 14, 8, 11].map((x, i) => g(106 + i * 28, 142, glyph(x), .5)).join('')}${g(18, 120, cat, 1.25)}${g(262, 178, box(1))}${g(262, 134, box(2))}`, '잠긴 작업실 문'),
+  () => svg(320, 200, `<path fill="#5c4b8a" d="M0 0h320v200H0z"/><path fill="#f28a3c" stroke="${K}" stroke-width="5" d="M-10 26h340v96H-10z"/><path fill="#ffe9a3" ${O} d="M14 42h60v44H14zM90 42h60v44H90zM166 42h60v44h-60zM242 42h60v44h-60z"/><path fill="#3f3266" d="M0 176h320v24H0z"/>${[{ hat: 1, hair: 0, glasses: 1, scarf: 0, bag: 0, mus: 1 }, { hat: 0, hair: 2, glasses: 0, scarf: 1, bag: 1, mus: 0 }, { hat: 2, hair: 1, glasses: 1, scarf: 2, bag: 1, mus: 0 }].map((p, i) => g(8 + i * 104, 74, face(p), .98)).join('')}`, '기차역에 선 세 사람')];
+
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='picture-detectives-1',esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const CASE=[
+{t:'왕관이 사라진 밤',bg:'#1f4452',fg:'#fff',how:'시계 읽기, 지도 추적, 필름 겹치기',intro:'밤 8시와 10시 사이, 박물관의 왕관이 사라졌다. 건물에 있던 사람은 다섯 명. 카메라 사진은 우리 폰에 흩어져 있다.',end:'사물함 안에서 왕관이 반짝였다. 범인이 머리를 긁적였다. “한 번만 써 보고 돌려놓으려고 했어요.” 거울 앞에서 찍은 셀카가 마흔 장이나 있었다.'},
+{t:'할아버지의 비밀 작업실',bg:'#c8623f',fg:'#1d1a2b',how:'설명서 해독, 기호 찾기, 무게 재기',intro:'발명가 할아버지의 작업실에 들어오자 문이 잠겼다. 쪽지 한 장이 있다. “나가려면 장치 세 개를 풀어라. 혼자서는 절대 못 푼다.”',end:'마지막 상자가 열리고 문이 활짝 열렸다. 상자 안에는 쪽지가 있었다. “잘했다. 여기까지 함께 온 것이 진짜 보물이다. 추신: 고양이 밥 좀 주렴.”'},
+{t:'변장 도둑을 잡아라',bg:'#5c4b8a',fg:'#fff',how:'얼굴 찾기, 사진 비교, 암호 지도',intro:'기차역에 변장의 달인이 나타났다. 승객은 스물네 명. 본 사람은 많지만 모두 조금씩만 보았다.',end:'지도의 그 건물에서 변장 도둑이 두 손을 들었다. 가방에는 가짜 콧수염이 백 개. “이렇게 여럿이 말을 맞춰 보는 탐정단은 처음이네요.”'}];
+const memo=n=>`필요 없는 것을 지우려면 “지우기”를 누르고 ${n} 누르세요.`;
+const C={
+clocks:{t:'멈추지 않는 시계',go:'왕관이 <b>마지막으로 보인 시각</b>을 찾으세요. 사진은 모두 밤 8시와 10시 사이에 찍혔습니다. 시계의 빨간 점이 12시입니다.',grid:'c3',opt:clockText,
+ h:['왕관이 있는 사진과 없는 사진으로 나누고, 시각 순서로 줄을 세워 보세요.','밤 8시와 10시 사이가 아닌 시각을 가리키는 시계가 있습니다. 그 사진의 “출구” 글자를 잘 보세요.','금색 테두리 사진은 거울에 비친 모습입니다. 시계를 왼쪽과 오른쪽을 바꿔 읽으세요.'],why:c=>`금색 테두리 사진 두 장은 거울에 비친 모습이었다. “출구” 글자도 뒤집혀 있었다. 바꿔 읽으면 왕관은 ${clockText(c.ans[0])}까지 있었다.`},
+blackout:{t:'정전된 10분',go:'왕관이 사라진 때 전기가 나갔습니다. 정전 전 사진과 정전 뒤 사진 사이에, 모두 <b>문을 많아야 두 번</b> 지났습니다. 그 사이 <b>왕관 방에 들를 수 있었던 사람</b>은 누구일까요?',grid:'c5',extra:c=>`<p><b>박물관 지도.</b> 빨간 곳만 문입니다. 벽은 지날 수 없습니다.</p>${MAP(c)}`,opt:i=>svg(80,152,full(SUSPECTS[i]),SUSPECTS[i].n)+SUSPECTS[i].n,memo:'사람을',
+ h:['사진 속 벽 그림이 방 이름입니다. 지도에서 같은 그림을 찾으세요.','정전 뒤 사진에는 다리만 보입니다. 바지와 신발 색을 함께 보면 누구인지 알 수 있습니다.','왕관 방과 문으로 이어진 방을 먼저 찾으세요. 정전 전에도, 뒤에도 그 방에 있던 사람이 범인입니다.'],why:c=>`${SUSPECTS[c.ans[0]].n}만 정전 전에는 ${ROOMS[c.from[c.ans[0]]]} 방, 뒤에는 ${ROOMS[c.to[c.ans[0]]]} 방에 있었다. 두 방 모두 왕관 방과 문으로 이어져 있다. 바로 옆방이어도 문이 없으면 들어갈 수 없다.`},
+film:{t:'여섯 장의 필름',go:'범인의 주머니에서 투명 필름 여섯 장이 나왔습니다. 모두 겹치면 <b>사물함 번호 세 자리</b>가 나타납니다. 종이에 함께 그려 보세요.',grid:'c5',opt:i=>i,
+ h:['종이에 8을 세 개 흐리게 그리고, 각자 자기 필름의 분홍 선만 진하게 칠하세요.','필름에 적힌 “위” 글자가 어디에 있나요?','필름이 거꾸로 놓여 있습니다. 그린 종이를 반 바퀴 돌려서 읽으세요.'],why:c=>`필름은 거꾸로 놓여 있었다. “위”가 위로 가도록 돌리면 ${c.ans.join('')}. 그대로 읽으면 ${[...c.ans].reverse().map(d=>FLIP[d]).join('')}로 잘못 읽게 된다.`},
+wires:{t:'얽힌 전선',go:'한 사람의 폰에만 <b>기계</b>가 보이고, 설명서는 흩어져 있습니다. 1쪽부터 물어보며 따라가세요. 잘라야 할 전선이 <b>오른쪽 어느 글자</b>로 이어지나요?',grid:'c6',opt:i=>'ABCDEF'[i],
+ h:['설명서 1쪽을 가진 사람이 먼저 질문을 읽으세요. 기계를 보는 사람이 답합니다.','4쪽이나 5쪽에 도착하면 건전지 수를 세세요. 그 줄에 적힌 번호가 왼쪽 번호입니다.','왼쪽 번호에서 손가락을 대고 전선을 끝까지 따라가세요. 색이 같은 전선이 엇갈릴 수 있습니다.'],why:c=>`설명서는 ${c.path.join('쪽, ')}쪽 순서로 이어졌다. 잘라야 할 전선은 왼쪽 ${c.wire+1}번이고, 따라가면 ${'ABCDEF'[c.ans[0]]}에 닿는다.`},
+strips:{t:'기호 자물쇠',go:'문에 기호 네 개가 있습니다. <b>네 기호가 모두 들어 있는 띠</b>는 하나뿐입니다. 그 띠의 <b>위에서 아래 순서</b>대로 누르세요. 폰을 보여 주지 말고 말로만 설명해 보세요.',grid:'c4',opt:i=>svg(50,50,glyph(i),'기호 '+(i+1)),
+ h:['바깥 모양과 안쪽 표시를 따로 말하세요. 예: “네모 안에 점 두 개”.','세 개만 맞는 띠가 많습니다. 네 번째 기호까지 꼭 확인하세요.','네 기호가 모두 있는 띠를 찾았다면, 그 띠에서 먼저 나오는 기호부터 누르세요.'],why:()=>'세 기호가 맞는 띠가 넷이나 있었지만, 네 개가 모두 있는 띠는 하나였다.'},
+scales:{t:'여섯 상자의 무게',go:'상자 여섯 개를 <b>무거운 것부터 가벼운 순서</b>로 누르면 문이 열립니다. 상자의 크기는 무게와 상관없습니다.',grid:'c3',opt:i=>svg(80,54,g(40,52,box(i)),BOX[i][0])+BOX[i][0],
+ h:['저울은 무거운 쪽이 내려갑니다. 사진마다 “빨강이 파랑보다 무겁다”처럼 적어 보세요.','저울 하나는 다른 저울들과 맞지 않습니다. 그 사진에 상자 말고 무엇이 있나요?','고양이가 앉은 저울은 빼세요. 남은 다섯 개를 이으면 한 줄이 됩니다.'],why:c=>`고양이가 올라앉은 저울은 고양이 무게 때문에 내려갔다. 그 저울을 빼면 ${c.ans.map(i=>BOX[i][0]).join(', ')} 순서다.`},
+lineup:{t:'스물네 명의 승객',go:'도둑은 이 가운데 <b>한 명</b>입니다. 각자 본 증거를 말하고 한 명씩 지워 나가세요.',grid:'c4',opt:(i,c)=>svg(100,136,g(0,6,face(c.people[i])),(i+1)+'번 승객')+(i+1),memo:'사람을',
+ h:['증거는 여섯 가지입니다. 모자, 머리색, 안경, 목도리, 가방 든 쪽, 콧수염.','한 가지만 다른 닮은 사람이 여섯 명 있습니다. 끝까지 하나씩 확인하세요.','빵집 유리창은 거울처럼 비칩니다. “빵집” 글자가 뒤집혀 있으니 가방 든 쪽도 반대입니다.'],why:c=>`도둑은 ${c.ans[0]+1}번이다. 유리창에 비친 모습은 왼쪽과 오른쪽이 반대라서, 가방은 사진과 다른 쪽에 있었다.`},
+bags:{t:'바뀐 가방',go:'도둑의 가방은 <b>오늘(8월 12일)</b> 찍은 사진에 <b>한 장도 빠짐없이</b> 나옵니다. 어느 가방일까요?',grid:'c4',opt:i=>svg(60,62,bag(i),'가방 '+(i+1)),memo:'가방을',
+ h:['내 사진에 없는 가방을 찾아 말하세요. 한 장에서라도 빠진 가방은 답이 아닙니다.','다 지워져서 남는 가방이 없나요? 사진의 날짜를 확인하세요.','8월 11일 사진은 어제 찍은 것입니다. 그 사진은 빼고 다시 해 보세요.'],why:()=>'사진 한 장은 어제 찍은 것이었다. 그 사진을 빼면 모든 사진에 나온 가방은 하나뿐이다.'},
+town:{t:'암호 지도',go:'도둑이 남긴 암호입니다. 기호의 뜻은 우리 폰에 흩어져 있습니다. <b>왼쪽 기호부터</b> 차례로 움직여 <b>도착한 칸</b>을 누르세요.',opt:()=>'',
+ extra:c=>`<div class="o c6">${c.msg.map(s=>`<div>${svg(50,50,glyph(s),'기호')}</div>`).join('')}</div><div style="width:116px;margin:10px auto 0">${svg(80,80,compass(c.turn),'나침반')}</div>`,
+ h:['출발 칸에 손가락을 대고, 기호 하나마다 뜻을 물어보며 옮기세요.','나침반을 보세요. 북쪽이 정말 지도의 위쪽인가요?','“북”이라고 적힌 쪽이 북쪽이 되도록 폰을 돌려서 보세요. 그러면 동쪽은 오른쪽입니다.'],why:c=>`이 지도는 북쪽이 ${['위','오른쪽','아래쪽','왼쪽'][c.turn]}이었다. 북쪽을 위로 생각하고 움직이면 엉뚱한 곳에 도착한다.`}};
+const fresh=()=>({v:'home',k:0,n:4,code:0,me:-1,ch:0,a:[],x:[],del:false,h:0,wrong:0,ok:false,msg:'',log:[]});
+let s=fresh(),G;const load=()=>{G=s.code?gen(s.code):null};
+const clean=()=>Object.assign(s,{a:[],x:[],del:false,h:0,wrong:0,ok:false,msg:''});
+const valid=c=>/^[1-3][1-6][1-9]\d\d$/.test(c);
+function answer(c,D){const len=c.len||1,opts=c.opts.map(o=>{const i=s.a.indexOf(o),on=!c.repeat&&i>=0;return`<button id="o${o}" data-a="opt" data-v="${o}" aria-pressed="${on}" class="${s.x.includes(o)?'x':''}"${c.id==='town'?` aria-label="${Math.floor(o/6)+1}줄 ${o%6+1}칸"`:''}>${D.opt(o,c)}${on&&len>1?`<i>${i+1}</i>`:''}</button>`}).join('');
+ return(D.memo?`<div class="row"><button id="d0" data-a="del" data-v="" aria-pressed="${!s.del}">고르기</button><button id="d1" data-a="del" data-v="1" aria-pressed="${s.del}">지우기</button></div><p style="margin:0">${memo(D.memo)}</p>`:'')
+ +(c.repeat?`<div class="got">${range(len).map(i=>`<span>${s.a[i]??''}</span>`).join('')}</div>`:'')+(c.id==='town'?`<div class="town">${svg(300,300,TOWN(c),'마을 지도')}<div class="o c6">${opts}</div></div>`:`<div class="o ${D.grid}">${opts}</div>`)+(len>1?`<button class="lnk" id="clr" data-a="clr">다시 누르기</button>`:'')}
+const V={
+home:()=>`<h1>흩어진 그림 탐정단</h1><p>증거 그림이 폰마다 다르게 나옵니다. 서로 말로 설명해야 풀 수 있습니다. 1명에서 6명까지, 모두 한편입니다.</p>
+<div class="box"><h2>방 번호를 받았나요?</h2><p>먼저 만든 사람의 번호 다섯 자리를 누르세요.</p><input id="num" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="방 번호 다섯 자리"><p class="msg" role="status">${esc(s.msg)}</p><button class="go" style="margin-top:4px" data-a="join" id="join">들어가기</button></div>
+<h2 style="margin-top:26px">새로 시작하기</h2>${CASE.map((c,i)=>`<button class="case" id="k${i}" data-a="case" data-v="${i}" aria-pressed="${s.k===i}">${COVER[i]()}<span><b>${c.t}</b>${c.how}</span></button>`).join('')}
+<div class="box"><h3>폰은 몇 대인가요?</h3><div class="row">${range(6).map(i=>`<button id="n${i+1}" data-a="num" data-v="${i+1}" aria-pressed="${s.n===i+1}">${i+1}</button>`).join('')}</div><button class="go" id="make" data-a="make">방 만들기</button></div>`,
+seat:()=>`<button class="lnk" data-a="home">처음으로</button><h1>${CASE[G.k].t}</h1><div class="ev">${COVER[G.k]()}</div><p>${CASE[G.k].intro}</p>
+<div class="box"><h3>방 번호</h3><div class="code">${s.code}</div><p>${G.n>1?`다른 폰 ${G.n-1}대에서도 이 페이지를 열고 같은 번호를 누르세요.`:'혼자서 모든 증거를 봅니다.'}</p></div>
+<div class="box"><h3>나는 몇 번 탐정?</h3><p>서로 다른 번호를 고르세요. 번호마다 나오는 그림이 다릅니다.</p><div class="row">${range(G.n).map(i=>`<button id="s${i}" data-a="seat" data-v="${i}">${i+1}번</button>`).join('')}</div></div>`,
+play(){const c=G.ch[s.ch],D=C[c.id],mine=c.items.filter((_,i)=>i%G.n===s.me),need=c.len||1;
+ return`<div class="top"><span>방 ${s.code}</span><span>${s.me+1}번 탐정</span><span>${s.ch+1}장 / 3장</span></div><h1 style="margin-top:8px">${D.t}</h1><p>${D.go}</p>
+ ${s.ok?`<div class="box ok" id="ok"><h2>풀었습니다!</h2><p>${D.why(c)}</p><p>다른 탐정도 자기 폰에 답을 눌러야 함께 넘어갈 수 있어요.</p><button class="go" id="next" data-a="next">${s.ch<2?'다음 장으로':'사건 마무리'}</button></div>`:''}
+ <div class="box"><h2>내 폰에만 있는 증거</h2>${mine.map(i=>`<div class="ev">${EV[c.id](i)}</div>`).join('')}</div>
+ <div class="box"><h2>함께 풀기</h2>${D.extra?D.extra(c):''}${answer(c,D)}${s.ok?'':`<p class="msg" role="status" id="msg">${esc(s.msg)}</p><button class="go" id="chk" data-a="check" ${s.a.length<need?'disabled':''}>정답 확인</button>`}</div>
+ <div class="box"><h3>막혔나요?</h3>${D.h.slice(0,s.h).map((t,i)=>`<p class="hint"><b>힌트 ${i+1}.</b> ${t}</p>`).join('')}${s.h<3?`<button class="lnk" id="hint" data-a="hint">힌트 보기 (${3-s.h}개 남음)</button>`:''}<button class="lnk" data-a="quit" id="quit">${s.quit?'정말 나가려면 한 번 더':'게임 나가기'}</button></div>`},
+end(){const h=s.log.reduce((a,x)=>a+x.h,0),w=s.log.reduce((a,x)=>a+x.w,0),p=h+w,R=p<1?'전설의 탐정단':p<4?'일류 탐정단':p<8?'믿음직한 탐정단':'끈기의 탐정단';
+ return`<h1>사건 해결!</h1><div class="ev">${COVER[G.k]()}</div><p style="font-size:19px">${CASE[G.k].end}</p><div class="box"><h2>${R}</h2><p>내 폰에서 본 힌트 ${h}개, 틀린 답 ${w}번</p><h3 style="margin-top:12px">이런 함정이 있었어요</h3><ol>${G.ch.map(c=>`<li><b>${C[c.id].t}.</b> ${C[c.id].why(c)}</li>`).join('')}</ol><button class="go" id="again" data-a="home">다른 사건 고르기</button></div><p>같은 사건도 방을 새로 만들면 범인과 답이 바뀝니다.</p>`}};
+function draw(f){const D=s.v==='home'?{bg:'#ffc93c',fg:'#1d1a2b'}:CASE[G.k],R=document.documentElement.style;R.setProperty('--bg',D.bg);R.setProperty('--fg',D.fg);$('m').innerHTML=V[s.v]();if(f)$(f)?.focus({preventScroll:true})}
+const top0=()=>{draw();scrollTo(0,0)};
+const A={
+case(b){s.k=+b.dataset.v;draw(b.id)},num(b){s.n=+b.dataset.v;draw(b.id)},
+make(){s.code=(s.k+1)*10000+s.n*1000+100+Math.floor(Math.random()*900);load();s.v='seat';s.msg='';top0()},
+join(){const c=$('num').value.trim();if(!valid(c)){s.msg='그런 방 번호는 없습니다. 다섯 자리를 다시 확인해 주세요.';draw();$('num').value=c;return}s.code=+c;load();s.v='seat';s.msg='';top0()},
+seat(b){s.me=+b.dataset.v;s.v='play';s.ch=0;s.log=[];clean();top0()},home(){const{k,n}=s;s=Object.assign(fresh(),{k,n});top0()},
+del(b){s.del=!!b.dataset.v;draw(b.id)},clr(){if(!s.ok)s.a=[];draw('clr')},
+opt(b){if(s.ok)return;const v=+b.dataset.v,c=G.ch[s.ch],len=c.len||1;s.msg='';if(s.del)s.x=s.x.includes(v)?s.x.filter(x=>x!==v):[...s.x,v];
+ else if(c.repeat){if(s.a.length<len)s.a.push(v)}else if(s.a.includes(v))s.a=s.a.filter(x=>x!==v);else if(len===1)s.a=[v];else if(s.a.length<len)s.a.push(v);draw(b.id)},
+check(){const c=G.ch[s.ch];if(c.ans.join()===s.a.join()){s.ok=true;s.del=false;draw();$('ok').scrollIntoView({block:'center'})}else{s.wrong++;s.msg='아직 아니에요. 서로의 그림을 다시 설명해 보세요.';if((c.len||1)>1)s.a=[];draw('msg')}},
+hint(){s.h++;draw('hint')},quit(){if(s.quit)return A.home();s.quit=true;draw('quit')},
+next(){s.log.push({h:s.h,w:s.wrong});clean();if(s.ch<2)s.ch++;else s.v='end';top0()}};
+$('m').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;if(b.dataset.a!=='quit')s.quit=false;A[b.dataset.a](b);save()};
+$('m').onkeydown=e=>{if(e.target.id==='num'&&e.key==='Enter'){A.join();save()}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const good=o=>o&&V[o.v]&&(o.v==='home'||valid(o.code)),use=o=>{if(good(o)){s=Object.assign(fresh(),o);load()}};
+try{use(JSON.parse(localStorage.getItem(KEY)))}catch{}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...s,typed:$('num')?.value}));const boot=d=>{use(d);draw();if(d?.typed&&$('num'))$('num').value=d.typed};hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
