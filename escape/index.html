@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>방탈출 여섯 이야기</title>
-<meta name="claude:search" content="그림 속 방을 눌러 살펴보고 자물쇠를 푸는 한국어 방탈출 게임 여섯 편. 별 세 개부터 여덟 개까지 난이도가 다르다. 저택, 열차, 미술관, 잠수함, 연구소가 무대다.">
+<html lang="ko"><head><meta charset="utf-8"><title>방탈출 일곱 이야기</title>
+<meta name="claude:search" content="그림 속 방을 눌러 살펴보고 자물쇠를 푸는 한국어 방탈출 게임 일곱 편. 별 세 개부터 여덟 개까지 난이도가 다르다. 저택, 열차, 미술관, 잠수함, 연구소가 무대다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta property="og:title" content="방탈출 여섯 이야기"><meta property="og:description" content="그림에서 단서를 찾아 자물쇠를 푸는 방탈출 게임"><meta property="og:type" content="website"><meta property="og:image" content="https://dolphin0009-png.github.io/picture-detectives/escape/cover.png">
+<meta property="og:title" content="방탈출 일곱 이야기"><meta property="og:description" content="그림에서 단서를 찾아 자물쇠를 푸는 방탈출 게임"><meta property="og:type" content="website"><meta property="og:image" content="https://dolphin0009-png.github.io/picture-detectives/escape/cover.png">
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#2f4a40;--ink:#1d1a2b;--hot:#e0a02c}
@@ -98,6 +98,13 @@ f=>`<path fill="#26305a" d="M0 0h480v420H0z"/><path fill="#3a2d3f" d="M0 0h480L3
  +C(196,130,64,'#c99a3b')+C(196,130,54,'#0d1536')+[[170,100],[210,92],[224,130],[180,150],[200,168],[160,130],[232,112]].map(([x,y],i)=>C(x,y,i%3?2:3.5,'#fff','')).join('')+R(280,64,84,100,'#1b2550')+`<path fill="none" stroke="#8fb4e8" stroke-width="2.5" d="m292 84 20 8 14 14 24-4M294 130l16 18 30-10"/>`+[[292,84],[312,92],[326,106],[350,102],[294,130],[310,148],[340,138]].map(([x,y])=>C(x,y,3.5,'#fff','')).join('')
  +g(120,250,`<path fill="none" ${O} stroke-width="7" d="M0 0-34 88M0 0 34 88M0 0v88"/><g transform="rotate(-32)"><path fill="${f.tele?'#e0a02c':'#7d8494'}" ${O} d="M-54-16H50v32H-54zM50-22h34v44H50z"/>${f.tele?'':R(-20,-22,34,44,'#c99a3b')+C(-3,0,6,K,'')}</g>`)
  +(f.chest?`<path fill="#8a5230" ${O} d="m226 266 14-44h112l14 44z"/>`+R(226,266,140,74,'#a3673a')+R(272,240,48,30,'#fff'):R(226,266,140,74,'#a3673a')+`<path fill="#8a5230" ${O} d="M226 266q0-34 34-34h72q34 0 34 34z"/>`+R(276,258,40,24,'#e0a02c'))+door(f.d4,'#c99a3b','글자')];
+// 실사 배경 위에 얹는 단서 그림 (액자, 칠판, 사진)
+const mul=t=>`<g style="mix-blend-mode:multiply">${t}</g>`;
+const OVER=[
+f=>g(209,37,paint,.446)+mul(face(276,176,.62)),
+f=>T(82,72,'오늘 수업 끝',18,'#e8efe9')+T(82,100,'2 + 2 = ?',16,'#b8c9bf')+T(208,62,'ㄱㄴㄷㄹ',18)+T(208,86,'ㅁㅂㅅㅇ',18)+T(208,110,'ㅈㅊㅋ…',18)+`<path fill="none" stroke="#7a4a26" stroke-width="4" d="M276 108h46V76h-28V52h48"/>`+C(276,108,5,RED,'')+C(342,52,5,BLUE,'')+gear(58,232,24,12,'#9aa4b5')+(f.gear?gear(104,214,13,8,RED):`<circle cx="104" cy="214" r="13" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 5"/>`)+gear(136,240,15,8,BLUE),
+f=>mul([[22,62],[132,68],[246,66]].map(([x,y],i)=>R(x+6,y+6,74,48,['#5d8aa8','#7a9a5f','#8a8f99'][i],'')).join(''))+g(65,92,`<g transform="scale(-1 1)">${digital(-82,-24,'#d8ffe6')}</g>`,.38)+mul(face(175,96,.42)+R(272,84,34,34,'#c99a3b','')+range(25).map(i=>`<path fill="${K}" fill-opacity=".7" d="M${146+i%5*19} ${160+Math.floor(i/5)*19}h11v11h-11z"/>`).join(''))+(f.uv?T(312,186,'빛나는 글씨',15,'#d9a0ff'):''),
+f=>`<path fill="none" stroke="#8fb4e8" stroke-width="2.5" d="m292 84 20 8 14 14 24-4M294 130l16 18 30-10"/>`+[[292,84],[312,92],[326,106],[350,102],[294,130],[310,148],[340,138]].map(([x,y])=>C(x,y,3.5,'#fff','')).join('')];
 const ITEM={
 lens:['돋보기',V(300,150,`<path fill="#e9e4f5" d="M0 0h300v150H0z"/><path ${O} stroke-width="14" d="m176 92 54 40"/>`+C(136,66,44,'#cfe9f2',`stroke="${K}" stroke-width="9"`),'돋보기'),'작은 글씨를 볼 수 있다.'],
 diary:['산책 일기',V(300,150,R(14,12,272,126,'#fff8e6')+T(150,44,'나의 저녁 산책',22,'#a5361c')+T(150,76,'집 → 빵집 → 우물 →',19)+T(150,104,'방앗간 → 성당 → 등대',19),'산책 일기'),'“길은 늘 곧게 걸었다. 다음 방 공구함은 내가 걸은 <b>방향</b>을 기억한다.”'],
@@ -148,7 +155,7 @@ const STEP=[
 {f:'d3',h:['금고에서 나온 구멍 난 판과 크기가 같은 것을 찾으세요.','판을 돌리면 말이 네 가지 나옵니다. 판의 달과 글자판의 달을 맞추세요.','달이 오른쪽에 오도록 돌리면 해, 시, 계가 보입니다. 답은 해시계.']},
 {f:'chest',h:['암실 금고에서 나온 은열쇠를 쓸 곳을 찾으세요.','망원경 속 별 무리는 별자리 그림을 돌려 놓은 모습입니다. 폰을 돌려 가며 어떤 별자리인지 맞춰 보세요.','왼쪽부터 화살 4번, 국자 6번, 돛단배 2번이 밝습니다. 답은 462.']},
 {f:'d4',h:['상자에서 나온 편지를 읽으세요.','세 문을 연 말은 사진기, 호랑이, 해시계입니다.','사진기의 “사”, 호랑이의 “랑”, 해시계의 “해”. 답은 사랑해.']}];
-GAMES.push({id:'g1',t:'할아버지가 남긴 네 개의 방',star:3,intro:'발명가였던 할아버지의 집. 들어오자마자 등 뒤의 문이 잠겼다. 나가려면 방 네 개를 지나야 한다.',end:'문밖에서 할아버지가 웃고 있었다. “내가 평생 못 한 말을 네가 먼저 해 주었구나.”',rooms:ROOM,scene:SCENE,items:ITEM,hot:H,steps:STEP});
+GAMES.push({id:'g1',t:'할아버지가 남긴 네 개의 방',star:3,intro:'발명가였던 할아버지의 집. 들어오자마자 등 뒤의 문이 잠겼다. 나가려면 방 네 개를 지나야 한다.',end:'문밖에서 할아버지가 웃고 있었다. “내가 평생 못 한 말을 네가 먼저 해 주었구나.”',rooms:ROOM,over:OVER,scene:SCENE,items:ITEM,hot:H,steps:STEP});
 }
 // ★4 마지막 열차: 노선도, 신호등, 영수증, 전등, 속도
 {
@@ -288,7 +295,7 @@ const LOGS=[
 {f:'las',t:'실험 일지, 40일째',x:'“거울 하나가 잘못 돌아가 빛이 0번에게 닿았다. 0번은 모든 기억을 잃고 눈을 감았다. 거울을 돌린 사람은 그날부터 웃지 않았다.” 방금 거울을 돌린 손이 떨린다. 이상할 만큼 익숙했다.'},
 {f:'d2',t:'박사의 녹음',x:'“그 사람이 찾아와 부탁했어. 그날의 기억을 지워 달라고. 나는 말리지 못했지. 그런데 빛은 그날만 지운 게 아니었어. 연구소도, 0번도, <b>나도</b> 지워 버렸어.”'},
 {f:'srv',t:'긁힌 출입증',x:'주머니의 출입증을 서버 불빛에 비추자, 긁힌 자리 아래로 번호가 떠올랐다. <b>9274.</b> 방금 연 보관함의 번호다. 이 보관함은 처음부터 당신의 것이었다.'}];
-GAMES.push({id:'g5',tale:{open:OPEN,fin:FIN},ends:ENDS,logs:LOGS,t:'사라진 과학자의 연구소',star:7,intro:'삼 년 전에 사라진 과학자가 메시지를 보냈다. “너만 열 수 있어.” 박사는 왜 사라졌을까? 그리고 왜 하필 나일까? 마지막 선택에 따라 결말이 달라진다.',rooms:[['로비','#4a5a66'],['실험실','#3f574d'],['서버실','#151a2e']],bg,
+GAMES.push({id:'g5',tale:{open:OPEN,fin:FIN,openGo:'연구소로 들어가기',finGo:'선택하기'},ends:ENDS,logs:LOGS,t:'사라진 과학자의 연구소',star:7,intro:'삼 년 전에 사라진 과학자가 메시지를 보냈다. “너만 열 수 있어.” 박사는 왜 사라졌을까? 그리고 왜 하필 나일까? 마지막 선택에 따라 결말이 달라진다.',rooms:[['로비','#4a5a66'],['실험실','#3f574d'],['서버실','#151a2e']],bg,
 items:{strip:['자음 띠',V(300,100,R(6,20,288,60,'#fff8e6')+[...JA].map((c,i)=>T(24+i*19.4,57,c,19)).join(''),'자음 열네 개가 ㄱ부터 ㅎ까지 적힌 띠'),'띠의 양 끝을 이으면 고리가 된다. ㅎ 다음은 다시 ㄱ.'],key:['보관장 열쇠',V(300,100,`<path fill="#d5dbe8" d="M0 0h300v100H0z"/>`+C(96,50,26,'#c98645')+C(96,50,10,'#d5dbe8')+R(122,42,90,14,'#c98645')+R(190,56,14,16,'#c98645'),'열쇠'),'실험실 보관장에 맞을 것 같다.'],prism:['레이저 렌즈',V(300,110,`<path fill="#e4ecf4" d="M0 0h300v110H0z"/><ellipse cx="150" cy="55" rx="24" ry="44" fill="#cfe9f2" ${O}/>`,'렌즈'),'레이저 장치에 끼우는 렌즈다.'],tape:['구멍 테이프',V(230,220,R(6,4,218,212,'#fff3d6')+TAPE.map((n,i)=>bits(n,49,34+i*50,K,'#fff3d6')).join(''),'구멍 테이프 네 줄. '+TAPE.map(n=>n.toString(2).padStart(4,'0')).join(', ')),'검은 자리가 뚫린 자리다. 읽는 기계가 어딘가에 있을 것이다.'],
 memo:['저울 쪽지',paper(['별 하나와 원 하나를','함께 달면 12그램']),'레이저가 지나간 자리에 떠오른 글씨다.'],last:['마지막 쪽지',paper(['2줄 6칸, 3줄 2칸','4줄 4칸, 6줄 3칸']),'“이 네 칸의 수를 차례로. 너라면 풀 수 있어.”']},
 hot:[[
@@ -301,7 +308,7 @@ hot:[[
 doorHot('d1','#4a6b8a',{pic:f=>f.d1?'':V(300,150,R(6,6,288,138,'#fff')+[['봇','ㅂㅗㅅ'],['카','ㅋㅏ'],['콰','ㅋㅘ']].map(([t,j],i)=>T(56+i*94,78,t,66)+T(56+i*94,124,j,26,RED)).join(''),'봇 카 콰'),text:f=>f.d1?'실험실로 갈 수 있다.':'한글 세 글자 자물쇠. 문패의 글자가 이상하다.',lock:{type:'word',len:3,ans:'돌아와',flag:'d1',ok:'문패가 바르게 바뀌며 문이 열렸다.'}})],
 [{id:'nono',n:'칸 채우기 판',box:[16,28,130,130],art:f=>R(0,0,130,130,'#fff')+range(49).map(i=>R(12+i%7*15.4,12+Math.floor(i/7)*15.4,13,13,f.non&&NP[Math.floor(i/7)][i%7]==='1'?K:'#cfd8dd','')).join(''),text:f=>f.non?'열쇠 모양이 나타났다.':'옆과 위의 숫자는 그 줄에서 <b>이어서 칠한 칸의 수</b>다. 숫자가 둘이면 그 사이에 빈칸이 하나 이상 있다.',toy:{flag:'non',reset:1,get:['key'],ok:'열쇠 그림이 완성되자 판이 열리고 진짜 열쇠가 나왔다!',init:()=>Array(49).fill(0),view:t=>`<div class="nono"><span></span>${NC.map(c=>`<span>${c.replace(' ','<br>')}</span>`).join('')}${range(7).map(r=>`<span>${NR[r]}</span>`+range(7).map(c=>{const i=r*7+c;return`<button id="t${i}" data-a="toy" data-v="${i}" aria-pressed="${!!t[i]}" class="${t[i]?'on':''}" aria-label="${r+1}줄 ${c+1}칸"></button>`}).join('')).join('')}</div>`,move:(t,v)=>t.map((x,i)=>i===+v?1-x:x),done:t=>range(7).every(r=>cl(t.slice(r*7,r*7+7).join(''))===NR[r]&&cl(range(7).map(k=>t[k*7+r]).join(''))===NC[r]),solve:()=>range(49).filter(i=>NP[Math.floor(i/7)][i%7]==='1')}},
 {id:'cab',n:'보관장',box:[16,180,100,160],art:f=>R(0,0,100,158,f.cab?'#22303a':'#dfe6ea')+(f.cab?'':`<path ${O} d="M50 0v158"/>`+C(60,82,5,K)),text:f=>f.cab?'보관장은 비어 있다.':'열쇠 구멍이 있다.',use:{key:{flag:'cab',get:['prism'],ok:'보관장이 열렸다. 레이저 렌즈가 있다.'}}},
-{id:'laser',n:'레이저 장치',box:[164,28,190,130],art:f=>R(0,0,190,130,'#141a30')+(f.pri?`<path stroke="#ff5a5a" stroke-width="4" d="M10 60h80V26h70"/>`:'')+[[90,60],[90,26],[140,90]].map(([x,y])=>`<path stroke="#cfe9f2" stroke-width="6" d="m${x-10} ${y+10} 20-20"/>`).join(''),text:f=>f.las?'초록 불이 켜져 있다.':f.pri?'거울을 누르면 방향이 바뀐다. 빛이 <b>거울 일곱 개를 모두 지나</b> 오른쪽 가운데 전구에 닿아야 한다.':'렌즈가 빠져 있어 빛이 나오지 않는다.',use:{prism:{flag:'pri',ok:'붉은 빛이 뻗어 나온다.'}},toy:{flag:'las',need:['pri'],get:['tape','memo'],ok:'전구가 초록으로 바뀌었다! 구멍 테이프와 쪽지가 나왔다.',init:()=>Array(7).fill(0),view:laser,moves:()=>range(7),move:(t,v)=>t.map((x,i)=>i===+v?1-x:x),done:t=>{const r=ray(t);return r.x===6&&r.y===2&&r.u===7}}},
+{id:'laser',n:'레이저 장치',box:[164,28,190,130],art:f=>R(0,0,190,130,'#141a30')+(f.pri?`<path fill="none" stroke="#ff5a5a" stroke-width="4" d="M10 60h80V26h70"/>`:'')+[[90,60],[90,26],[140,90]].map(([x,y])=>`<path stroke="#cfe9f2" stroke-width="6" d="m${x-10} ${y+10} 20-20"/>`).join(''),text:f=>f.las?'초록 불이 켜져 있다.':f.pri?'거울을 누르면 방향이 바뀐다. 빛이 <b>거울 일곱 개를 모두 지나</b> 오른쪽 가운데 전구에 닿아야 한다.':'렌즈가 빠져 있어 빛이 나오지 않는다.',use:{prism:{flag:'pri',ok:'붉은 빛이 뻗어 나온다.'}},toy:{flag:'las',need:['pri'],get:['tape','memo'],ok:'전구가 초록으로 바뀌었다! 구멍 테이프와 쪽지가 나왔다.',init:()=>Array(7).fill(0),view:laser,moves:()=>range(7),move:(t,v)=>t.map((x,i)=>i===+v?1-x:x),done:t=>{const r=ray(t);return r.x===6&&r.y===2&&r.u===7}}},
 {id:'scale',n:'저울 그림',box:[138,196,210,140],art:()=>R(0,0,210,138,'#fff')+g(6,4,scale(50,'tt','s')+scale(130,'cc','xt'),.66),pic:()=>V(300,280,`<path fill="#fff" d="M0 0h300v280H0z"/>`+scale(50,'tt','s')+scale(140,'cc','xt')+scale(230,'cs','=11그램'),'저울 셋이 모두 평형. 세모 둘은 네모 하나. 원 둘은 별 하나와 세모 하나. 원 하나와 네모 하나는 11그램'),text:'저울 셋이 모두 똑바로 서 있다. 도형의 무게는 모두 1에서 9그램 사이다.'},
 {id:'coat',n:'상자 속 연구복',box:[150,346,150,64],art:()=>R(10,18,130,44,'#a3673a')+`<path fill="#fff" ${O} d="M24 20 34 2h26l8 18zM78 20 88 2h26l10 18z"/>`,text:'연구복이 두 벌 있다. 하나에는 “윤서하” 이름표가 있고, 다른 하나는 이름표가 뜯겨 있다. 걸쳐 보니 <b>내 몸에 꼭 맞는다.</b>'},
 doorHot('d2','#5b4a72',{pic:f=>f.d2?'':V(300,80,`<path fill="#fff" d="M0 0h300v80H0z"/>`+['x','c','s','t'].map((k,i)=>SH[k](60+i*60,42)).join(''),'별, 원, 네모, 세모'),text:f=>f.d2?'서버실로 갈 수 있다.':'도형마다 무게를 넣는 자물쇠다. 숫자 네 자리.',lock:{type:'num',len:4,ans:'7563',flag:'d2',ok:'서버실 문이 열렸다.',near:{2384:'저울 셋은 맞지만, 이것만으로는 답이 둘이다. 레이저 장치를 살펴보자.'}}})],
@@ -343,12 +350,73 @@ doorHot('d2','#4a5a6b',{text:f=>f.d2?'시계탑으로 갈 수 있다.':'한글 �
 doorHot('d3','#7a6a3e',{text:f=>P(f)?'이 문은 과거에는 벽에 그린 그림일 뿐이다.':f.old?'빗장이 풀렸다. 한글 네 글자 자물쇠가 남았다.':'굵은 빗장이 걸려 있다. 빗장은 과거에서 풀어야 할 것 같다.',lock:{type:'word',len:4,ans:'다시만나',flag:'d3',win:1,when:now,need:['old'],ok:'시간이 하나로 이어진다!'}})]],
 steps:[{f:'box',h:['탁자의 회중시계를 집고, 시계를 돌려 과거와 현재의 동판을 비교하세요.','현재에는 첫째와 셋째 자리가, 과거에는 둘째와 넷째 자리가 보입니다. 보관함은 현재에서 열립니다.','답은 7391.']},{f:'d1',h:['과거의 달력에는 6월만 있습니다. 7월과 8월의 금요일은 이어서 세어야 합니다.','6월 마지막 금요일은 30일, 7월은 28일, 8월은 25일입니다.','같은 수를 두 번 곱한 수는 25. 8월 25일이라서 0825.']},{f:'nest',h:['씨앗은 땅이 살아 있던 때에 심어야 합니다.','과거의 꽃밭에 씨앗을 쓰고, 현재로 돌아와 보세요.','과거에서 심기, 시계 돌리기, 현재의 나무 까치집에서 꺼내기.']},{f:'sta',h:['과거에서 석상이 바라보는 쪽을 적어 두고, 현재에서 손잡이를 당기세요.','가는 1·2번, 나는 2·3번, 다는 1·3·4번, 라는 2·4번을 돌립니다. 네 번 돌리면 제자리입니다.','처음 상태에서 가 1번, 나 3번, 다 2번, 라 1번.']},{f:'d2',h:['돌판 마당을 과거와 현재에서 비교하세요.','현재에 멀쩡한 돌판 네 장의 자리를 기억하고, 과거에서 그 자리의 글자를 읽으세요.','답은 시간의문.']},{f:'che',h:['현재의 큰 시계에 시곗바늘을 끼우고 태엽을 감으세요. 과거의 시계도 보세요.','늦게 가는 시계는 참된 한 시간 동안 55분만 갑니다. 5시간 30분은 330분입니다. 빨리 가는 시계는 한 시간에 65분을 갑니다.','330 ÷ 55 = 6시. 과거는 585 ÷ 65 = 9시. 답은 0906.']},{f:'old',h:['집사의 일기를 읽으세요. 지금까지 연 자물쇠의 수를 씁니다.','보관함은 7391, 대문은 0825입니다.','7391 + 825 = 8216. 과거에서 넣으세요.']},{f:'d3',h:['과거의 벽에 있는 글을 보세요.','과거의 문을 연 수는 8216입니다. 첫 줄은 여덟째 글자입니다.','다, 시, 만, 나. 현재에서 다시만나를 넣으세요.']}]});
 }
+const IMG=new Proxy({},{get:(_,k)=>`img/study/${k}.jpg`});
+// 달빛 서재: 그림은 render/game_scene.py 가 만든 shots/*.png
+const im=(n,a)=>`<img src="${IMG[n]}" alt="${a}" style="display:block;width:100%;height:auto">`;
+const at=f=>f.d1?5:f.low?4:f.drawer?3:f.shadow?2:f.chest?1:0;
+GAMES.push({id:'study',photo:1,t:'달빛 서재의 조수 시험',star:3,
+intro:'이름난 탐정의 조수가 되고 싶어 밤늦게 서재로 찾아왔다. 그런데 탐정은 없고, 들어온 문이 등 뒤에서 잠겼다. 게시판에는 쪽지 한 장이 붙어 있다.',
+end:'문이 열리자 모자를 쓴 사람이 서 있었다. “자물쇠 다섯 개를 모두 풀었군. 합격이다. 오늘부터 네가 내 조수다.”',endT:'조수 시험 합격!',
+rooms:[['달빛 서재','#12292b']],bg:[f=>`<image href="${IMG['m'+at(f)]}" width="480" height="420"/>`],
+items:{
+iron:['쇠 장식',im('i_iron','가는 쇠막대가 이리저리 이어진 장식'),'쇠막대가 아무렇게나 이어져 있다. 밑에 새겨진 글: <b>“나를 보지 말고, 내 그림자를 보아라.”</b>'],
+torch:['보랏빛 손전등',im('i_torch','낡은 빨간 손전등'),'켜면 보랏빛이 나온다. 눈에 안 보이는 자국이 이 빛에 빛난다.'],
+key:['작은 열쇠',im('i_key','작은 놋쇠 열쇠'),'서랍 열쇠만 한 크기다.'],
+glass:['붉은 유리',im('i_glass','손잡이가 달린 붉은 유리'),'이 유리로 보면 붉은색과 노란색이 모두 사라져 보인다.']},
+hot:[[
+{id:'shelf',n:'책장',box:[6,96,142,112],pic:()=>im('shelf','글자가 붙은 책 열두 권. 세 권이 앞으로 나와 있다'),text:'둘째 칸 책에만 글자가 하나씩 붙어 있다.'},
+{id:'bust',n:'책장 위 조각상',box:[38,60,32,36],pic:()=>im('bust','하얀 사람 조각상'),text:'하얀 조각상이 방을 내려다보고 있다.'},
+{id:'chair',n:'안락의자',box:[2,226,120,160],pic:()=>im('chair','가죽 안락의자'),text:'탐정이 앉던 의자다. 아직 따뜻하다. 멀리 가지는 않은 것 같다.'},
+{id:'window',n:'창문',box:[176,54,92,124],pic:()=>im('window','보름달이 뜬 창문과 붉은 커튼'),text:'밖은 캄캄한 밤이다. 창문은 못으로 막혀 있다.'},
+{id:'board',n:'수사 게시판',box:[289,84,57,92],pic:()=>im('board','달력, 쪽지, 사진, 지도가 붙은 게시판'),text:'쪽지에 이렇게 적혀 있다. <b>“조수에게. 책 속에 길이 있다. 단, 한 걸음 앞으로 나온 책만 읽어라.”</b>'},
+{id:'desk',n:'서랍장 위 스탠드',box:[162,186,112,36],pic:f=>f.shadow?im('shadow','쇠 장식 아래 종이에 그림자가 진 모습'):'',text:f=>f.shadow?'스탠드를 돌려 비추자 종이 위에 그림자가 생겼다. 쇠막대 말고 <b>그림자</b>를 보자.':'스탠드 옆에 하얀 종이가 깔려 있다. 종이에 작은 구멍이 여러 개 있다. 무언가를 세워 두던 자리 같다.',use:{iron:{flag:'shadow',ok:'쇠 장식이 구멍에 꼭 맞는다! 스탠드를 돌려 비추었다.'}}},
+{id:'clock',n:'탁상시계',box:[280,184,56,36],pic:()=>im('clock','둥근 탁상시계'),text:f=>f.clock?'뒤 뚜껑은 열려 있고, 안은 비었다. 바늘은 그대로 멈춰 있다.':'바늘이 멈춰 있다. 뒤 뚜껑에 화살표 단추 네 개가 있고 “발이 가리키는 쪽으로 다섯 번”이라고 적혀 있다.',lock:{type:'dir',len:5,keys:[['l','왼쪽'],['u','위'],['d','아래'],['r','오른쪽']],ans:'ulrdu',flag:'clock',get:['key'],ok:'뒤 뚜껑이 열렸다! 작은 열쇠가 들어 있다.'}},
+{id:'up',n:'위 가운데 서랍',box:[224,226,64,44],pic:f=>f.drawer?im('drawer','열린 서랍 속 손전등'):im('pad','숫자 세 자리 자물쇠'),text:f=>f.drawer?'손전등이 들어 있던 서랍이다.':'숫자 세 자리 자물쇠가 걸려 있다.',lock:{type:'num',len:3,ans:'274',flag:'drawer',get:['torch'],ok:'서랍이 열렸다! 손전등을 꺼냈다.'}},
+{id:'low',n:'아래 왼쪽 서랍',box:[158,270,62,48],pic:f=>f.low?im('low1','열린 서랍 속 붉은 유리'):'',text:f=>f.low?'붉은 유리가 들어 있던 서랍이다.':'숫자판은 없고, 손잡이 밑에 작은 열쇠 구멍이 있다.',use:{key:{flag:'low',get:['glass'],ok:'열쇠가 맞는다! 붉은 유리를 꺼냈다.'}}},
+{id:'chest',n:'보물상자',box:[390,268,88,92],pic:f=>im(f.chest?'chest1':'chest',f.chest?'열린 보물상자':'글자 자물쇠가 달린 보물상자'),text:f=>f.chest?'상자는 비어 있다.':'한글 세 글자를 맞추는 자물쇠다.',lock:{type:'word',len:3,ans:'보름달',flag:'chest',get:['iron'],ok:'상자가 열렸다! 이상한 쇠 장식이 들어 있다.'}},
+{id:'cards',n:'바닥의 엽서',box:[272,342,94,38],pic:f=>f.red?im('card_red','붉은 유리로 본 엽서. 문 번호 네 자리: 창문의 유리 칸, 창문의 커튼, 시계가 가리키는 시, 책장 위의 사람'):f.turned?im('card_back','붉은 낙서로 덮인 엽서 뒷면'):im('cards','바닥에 떨어진 엽서 두 장'),text:f=>f.red?'낙서가 사라지고 글씨가 나타났다! 방 안에서 하나씩 세어 보자.':f.turned?'한 장의 뒷면이 온통 붉고 노란 낙서다. 밑에 다른 색 글씨가 있는 것 같다.':'엽서 두 장이 떨어져 있다.',act:{label:'엽서 뒤집기',flag:'turned',ok:'한 장은 비었고, 한 장은 붉고 노란 낙서로 덮여 있다.'},use:{glass:{flag:'red',need:['turned'],ok:'붉은 유리를 대자 낙서가 사라졌다!',no:'앞면에는 달라지는 것이 없다. 뒷면은 어떨까?'}}},
+{id:'rug',n:'양탄자',box:[120,350,146,64],pic:f=>im(f.uv?'rug_uv':'rug',f.uv?'보랏빛 속에 빛나는 발자국 다섯 개와 점':'붉은 양탄자'),text:f=>f.uv?'발자국이 빛난다! 발자국마다 점의 수가 다르다.':'붉은 양탄자다. 누군가 여러 번 밟고 지나간 것 같은데 눈에는 안 보인다.',use:{torch:{flag:'uv',ok:'방의 불을 끄고 보랏빛을 비추었다.'}}},
+{id:'door',n:'문',box:[350,86,112,180],pic:()=>im('lock','놋쇠 손잡이와 숫자 네 자리 자물쇠'),text:'숫자 네 자리 자물쇠다. 문패에 “방을 잘 본 사람만 나갈 수 있다”고 새겨져 있다.',lock:{type:'num',len:4,ans:'6231',flag:'d1',win:1,ok:'문이 열렸다!'}}]],
+steps:[
+{f:'chest',h:['보물상자는 한글 세 글자입니다. 게시판의 쪽지를 읽어 보세요.','책장 둘째 칸을 크게 보세요. 책 세 권이 앞으로 튀어나와 있습니다.','튀어나온 책의 글자를 왼쪽부터 읽으면 보, 름, 달. 답은 보름달.']},
+{f:'shadow',h:['쇠 장식에 새겨진 글을 읽어 보세요. 그림자가 생기려면 무엇이 필요할까요?','서랍장 위 스탠드 옆에 무언가를 세워 두던 자리가 있습니다.','서랍장 위 스탠드를 누르고 쇠 장식을 쓰세요.']},
+{f:'drawer',h:['서랍장 위를 다시 눌러 종이를 보세요.','쇠막대는 무시하고 종이에 진 그림자만 보세요. 숫자 세 개입니다.','그림자는 2, 7, 4. 답은 274.']},
+{f:'uv',h:['손전등의 보랏빛은 안 보이는 자국을 빛나게 합니다.','누군가 여러 번 밟고 지나간 곳을 비춰 보세요.','바닥의 양탄자에 보랏빛 손전등을 쓰세요.']},
+{f:'clock',h:['탁상시계 뒤의 글과 양탄자의 발자국을 함께 생각해 보세요.','발자국 옆 점의 수가 순서입니다. 점 하나짜리부터 발끝이 가리키는 쪽을 보세요.','위, 왼쪽, 오른쪽, 아래, 위 순서로 누르세요.']},
+{f:'low',h:['작은 열쇠가 들어갈 구멍을 찾으세요.','서랍장에 숫자판이 없는 서랍이 있습니다.','아래 왼쪽 서랍에 작은 열쇠를 쓰세요.']},
+{f:'red',h:['붉은 유리로 보면 붉은색과 노란색이 사라집니다. 그런 색으로 가려진 곳이 있을까요?','바닥의 엽서를 뒤집어 보세요.','엽서를 뒤집은 다음 붉은 유리를 쓰세요.']},
+{f:'d1',h:['엽서에 적힌 네 가지를 방에서 직접 찾아 세어 보세요.','창문을 크게 보고 유리가 몇 칸으로 나뉘었는지, 커튼이 몇 장인지 세세요. 시계는 짧은 바늘을 보세요.','유리 6칸, 커튼 2장, 3시, 사람 조각상 1개. 답은 6231.']}]});
+GAMES.splice(1,0,GAMES.pop());
+// 실사 배경. 그림은 render/rooms.py 가 만든 img/<방>_<a 잠김|b 열림|t 나무>.jpg
+// p: 종이처럼 곱해서 얹기, n: 화면처럼 그대로 얹기, strip: 원래 그림에서 뺄 바탕색, clip: 얹을 범위
+const REAL={g1:[{},{},{},{}],
+g2:[{map:{k:'p'},win:{k:'n'}},{panel:{k:'n',strip:['#6b7280']}},{wind:{k:'n'},time:{k:'p'},speed:{k:'p',strip:['#e0a02c']},chart:{k:'p'}}],
+g3:[{dabs:{k:'n'},gaze:{k:'p'},glow:{k:'n'},plate:{k:'p',strip:['#c99a3b']}},{easel:{k:'p',clip:[30,50,150,150]},dust:{k:'p',strip:['#c99a3b']}},{fakes:{k:'n',strip:['#c99a3b']},num:{k:'p'},alarm:{k:'n',strip:['#8a2a30','#4a4f5e'],stay:1}}],
+g4:[{sonar:{k:'n'},poster:{k:'p'},pipe:{k:'p'},valve:{k:'p',strip:['#5f7f8c','#4a4f5e',RED]}},{tank:{k:'p'},rule:{k:'p'},wire:{k:'n',strip:['#8a8f99','#22303a']},press:{k:'p'},plan:{k:'n'}},{mine:{k:'n'},weigh:{k:'p'},blow:{k:'n',strip:['#8a2a30']}}],
+g5:[{sign:{k:'p'},clock:{k:'p'},rule:{k:'n'}},{nono:{k:'p'},laser:{k:'n'},scale:{k:'p'}},{plate:{k:'p'},read:{k:'n',strip:['#4a5674']},mon:{k:'n'}}],
+g6:[{plate:{k:'n',strip:['#c99a3b','#6b5a3a']},cal:{k:'p'}},{slab:{k:'p'}},{clock:{k:'n',strip:['#fff3d6','#8d8a7e']},poem:{k:'p'}}]};
+const WIDE={cup:26,fridge:26,box:26,cab:26,lock:26,safe:26,srv:26,chest:14,brake:20};let clipNo=0;
+const photo=(n,b)=>{const i=b?'cp'+ ++clipNo:'',t=`<image href="img/${n}.jpg" width="480" height="420"${b?` clip-path="url(#${i})"`:''}/>`;return b?`<clipPath id="${i}"><path d="M${b[0]} ${b[1]}h${b[2]}v${b[3]}h${-b[2]}z"/></clipPath>${t}`:t};
+const realScene=(q,r,f)=>{const past=f.past&&q.flip&&f[q.flip],n=`${q.id}_${r+1}${past?'p':''}`,cfg=REAL[q.id][r];let out=photo(n+'_a');
+ const open=h=>[h.lock,h.act,h.toy,...Object.values(h.use||{})].some(x=>x&&f[x.flag]);
+ // 좁은 것부터 그리고 넓은 것은 닫힌 모습이라도 다시 덮는다 (옆 물건의 열린 문이 비치지 않게)
+ for(const wide of[0,1])for(const h of q.hot[r])if(h.id!=='door'&&!cfg[h.id]&&!!WIDE[h.id]==!!wide&&(open(h)||wide&&q.hot[r].some(o=>open(o)&&!cfg[o.id]&&!WIDE[o.id]))){const m=WIDE[h.id]||8,[x,y,w,v]=h.box;out+=photo(n+(open(h)?'_b':'_a'),[Math.max(0,x-m),y-(m>8?14:6),w+m*2,v+(m>8?24:16)])}
+ if(q.id==='g6'&&r===1&&f.tree&&!past)out+=photo(n+'_t',[0,40,184,320]);
+ const dr=q.hot[r].find(h=>h.id==='door');if(dr){const on=f[dr.lock?.flag]||f['d'+(r+1)];out+=photo(n+(on?'_b':'_a'),[362,94,118,on?250:270]);
+  // 문밖 빛이 바닥에 번지는 부분은 가장자리를 흐리게 잇는다
+  if(on){const i='cp'+ ++clipNo;out+=`<radialGradient id="${i}g"><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="420"><path fill="#fff" d="M462 343h18v18h-18z"/><ellipse cx="420" cy="343" rx="130" ry="74" fill="url(#${i}g)"/></mask><clipPath id="${i}c"><path d="M280 343h200v77H280z"/></clipPath><g clip-path="url(#${i}c)"><image href="img/${n}_b.jpg" width="480" height="420" mask="url(#${i})"/></g>`}}
+ for(const h of q.hot[r]){const c=cfg[h.id];if(!c||!h.art)continue;let t=h.art(f);for(const k of c.strip||[])t=t.replace(new RegExp(`<(path|circle|ellipse)[^>]*fill="${k}"[^>]*>`,'g'),'');
+  if(c.k==='p')t=t.replace(/(<text[^>]*fill=")#fff/g,'$1'+K);
+  const i='cp'+ ++clipNo,b=c.clip||h.box;out+=`<clipPath id="${i}"><path d="M${b[0]} ${b[1]}h${b[2]}v${b[3]}h${-b[2]}z"/></clipPath><g clip-path="url(#${i})"${c.k==='p'?' style="mix-blend-mode:multiply"':''}>${g(h.box[0],h.box[1],t)}</g>`}
+ if(q.id==='g6'&&r===1&&f.tree&&past)out+=`<path fill="none" stroke="#4fae5a" stroke-width="4" stroke-linecap="round" d="M86 338v-24q-12-2-14-13M86 322q11-2 13-12"/>`;
+ return out+(q.over?q.over[r](f):'')};
 // 공통 엔진: s는 지금 하는 게임의 상태, app.all은 게임마다의 저장
 const fresh=()=>({v:'intro',room:0,f:{},inv:[],toy:{},turn:0,h:{},wrong:0,t0:0,min:0,show:false});
 let app={g:null,all:{},best:{},ends:{},mute:false},s=fresh(),G=null,cur=null,msg='',good='',dir='',rec=null;
 const save=()=>{if(G)app.all[G.id]=s;try{localStorage.setItem(KEY,JSON.stringify(app))}catch{}},open=()=>[1,...range(G.rooms.length-1).map(i=>s.f['d'+(i+1)])].findLastIndex(Boolean),step=()=>G.steps.findIndex(x=>!s.f[x.f]),val=x=>typeof x==='function'?x(s.f):x;
+const SOLO=GAMES.length===1;
 const stars=n=>'★'.repeat(n),can=x=>x&&(!x.when||x.when(s.f))&&(x.need||[]).filter(Boolean).every(k=>s.f[k]);
-const scene=(q,r,f)=>q.scene?q.scene[r](f):(typeof q.bg[r]==='function'?q.bg[r](f):q.bg[r])+q.hot[r].map(h=>h.abs?h.abs(f):h.art?g(h.box[0],h.box[1],h.art(f)):'').join('');
+const scene=(q,r,f)=>typeof REAL!=='undefined'&&REAL[q.id]?realScene(q,r,f):q.scene?q.scene[r](f):(typeof q.bg[r]==='function'?q.bg[r](f):q.bg[r])+q.hot[r].map(h=>h.abs?h.abs(f):h.art?g(h.box[0],h.box[1],h.art(f)):'').join('');
 // 나레이션: 기기에 들어 있는 한국어 목소리로 읽는다
 const TTS=window.speechSynthesis,koVoice=()=>TTS?.getVoices().find(v=>/^ko/i.test(v.lang)),hush=()=>TTS?.cancel(),plain=t=>t.replace(/<[^>]*>/g,'').replace(/0번/g,'영번');
 const say=t=>{hush();if(!TTS||app.mute)return;const u=new SpeechSynthesisUtterance(plain(t));u.lang='ko-KR';u.rate=.92;const v=koVoice();if(v)u.voice=v;TTS.speak(u)};
@@ -357,13 +425,13 @@ const how=`<div class="box"><h3>하는 방법</h3><p>그림 속 물건을 눌러
 function draw(){
  document.documentElement.style.setProperty('--bg',G?G.rooms[s.room][1]:'#2f4a40');
  if(!G)return void($('m').innerHTML=`<h1>방탈출</h1><p>별이 많을수록 어렵습니다. 처음이라면 별 세 개부터 하세요.</p><div class="list">${GAMES.map(q=>{const a=app.all[q.id],b=app.best[q.id];return`<button id="pick-${q.id}" data-a="pick" data-v="${q.id}"><span class="th">${V(480,420,scene(q,0,{}),'')}</span><span><b>${q.t}</b><i role="img" aria-label="난이도 별 ${q.star}개">${stars(q.star)}</i>${b?`<small>${b}분 만에 탈출</small>`:a&&a.v==='play'?`<small>${q.rooms[a.room][0]}에서 이어서 하기</small>`:''}</span></button>`}).join('')}</div>${how}`);
- const back='<button class="lnk" id="home" data-a="home">다른 게임 고르기</button>';
- if(s.v==='intro')return void($('m').innerHTML=`<h1>${G.t}</h1><p class="st" role="img" aria-label="난이도 별 ${G.star}개">${stars(G.star)}</p><div class="scene">${V(480,420,scene(G,0,{}),G.rooms[0][0])}</div><p>${G.intro}</p><button class="go" id="start" data-a="start">방에 들어가기</button>${how}${back}`);
- if(s.v==='tale'){const L=G.tale[s.tale],[pic,t]=talePage(),last=s.page===L.length-1;return void($('m').innerHTML=`<div class="scene tale">${pic}</div><p class="nar" aria-live="polite">${t}</p><button class="go" id="tnext" data-a="tnext">${last?(s.tale==='open'?'연구소로 들어가기':'선택하기'):'다음'}</button><div style="margin-top:10px">${muteBtn()}${last?'':'<button class="lnk" id="tskip" data-a="tskip">건너뛰기</button>'}</div>`)}
+ const back=SOLO?'':'<button class="lnk" id="home" data-a="home">다른 게임 고르기</button>';
+ if(s.v==='intro')return void($('m').innerHTML=`<h1>${G.t}</h1>${G.star?`<p class="st" role="img" aria-label="난이도 별 ${G.star}개">${stars(G.star)}</p>`:''}<div class="scene">${V(480,420,scene(G,0,{}),G.rooms[0][0])}</div><p>${G.intro}</p><button class="go" id="start" data-a="start">방에 들어가기</button>${how}${back}`);
+ if(s.v==='tale'){const L=G.tale[s.tale],[pic,t]=talePage(),last=s.page===L.length-1;return void($('m').innerHTML=`<div class="scene tale">${pic}</div><p class="nar" aria-live="polite">${t}</p><button class="go" id="tnext" data-a="tnext">${last?G.tale[s.tale+'Go']:'다음'}</button><div style="margin-top:10px">${muteBtn()}${last?'':'<button class="lnk" id="tskip" data-a="tskip">건너뛰기</button>'}</div>`)}
  if(s.v==='end'&&G.ends&&s.end==null)s.v='choice';
  if(s.v==='choice')return void($('m').innerHTML=`<h1>어떻게 할까?</h1><div class="scene tale" style="margin-top:12px">${G.tale.fin.at(-1)[0]}</div>${G.ends.map((e,i)=>`<button class="go" id="c${i}" data-a="choose" data-v="${i}">${e.b}</button>`).join('')}<div style="margin-top:12px"><button class="lnk" id="logs" data-a="logs">지금까지의 기록 읽기</button></div>`);
  if(s.v==='end'&&G.ends){const e=G.ends[s.end],n=Object.values(s.h).reduce((a,b)=>a+b,0),seen=(app.ends[G.id]||[]).length;return void($('m').innerHTML=`<p class="st">결말</p><h1>${e.t}</h1><div class="scene tale" style="margin-top:12px">${e.pic}</div><p class="nar">${e.x}</p><div class="box"><h2>${s.min}분 만에 탈출</h2><p>힌트 ${n}개, 틀린 답 ${s.wrong}번. 결말 ${G.ends.length}개 가운데 ${seen}개를 보았습니다.</p><button class="go" id="rechoose" data-a="rechoose">다른 선택 해 보기</button><button class="go" id="other" data-a="home">다른 게임 고르기</button><button class="lnk" id="logs" data-a="logs">기록 읽기</button><button class="lnk" id="again" data-a="again">처음부터 다시</button>${muteBtn()}</div>`)}
- if(s.v==='end'){const n=Object.values(s.h).reduce((a,b)=>a+b,0);return void($('m').innerHTML=`<h1>탈출 성공!</h1><div class="scene" style="margin-top:12px">${V(480,420,scene(G,G.rooms.length-1,s.f),'탈출한 방')}</div><p style="font-size:19px">${G.end}</p><div class="box"><h2>${s.min}분 만에 탈출</h2><p>힌트 ${n}개, 틀린 답 ${s.wrong}번</p><button class="go" id="other" data-a="home">다른 게임 고르기</button><button class="lnk" id="again" data-a="again">처음부터 다시</button></div>`)}
+ if(s.v==='end'){const n=Object.values(s.h).reduce((a,b)=>a+b,0);return void($('m').innerHTML=`<h1>${G.endT||'탈출 성공!'}</h1><div class="scene" style="margin-top:12px">${V(480,420,scene(G,G.rooms.length-1,s.f),'탈출한 방')}</div><p style="font-size:19px">${G.end}</p>${G.after?.(s)||''}<div class="box"><h2>${s.min}분 만에 탈출</h2><p>힌트 ${n}개, 틀린 답 ${s.wrong}번</p>${SOLO?'':'<button class="go" id="other" data-a="home">다른 게임 고르기</button>'}${G.logs?'<button class="lnk" id="logs" data-a="logs">기록 읽기</button>':''}<button class="lnk" id="again" data-a="again">처음부터 다시</button></div>`)}
  const max=open();$('m').innerHTML=`<div class="top"><h2>${s.room+1}. ${G.rooms[s.room][0]}</h2><div class="nav"><button id="prev" data-a="go" data-v="${s.room-1}" ${s.room?'':'disabled'}>앞방</button><button id="next" data-a="go" data-v="${s.room+1}" ${s.room<max?'':'disabled'}>다음 방</button></div></div>
  <div class="scene ${s.show?'show':''}">${V(480,420,scene(G,s.room,s.f),G.rooms[s.room][0])}${G.hot[s.room].map(h=>`<button id="h-${h.id}" data-a="look" data-v="${h.id}" aria-label="${h.n}" style="left:${h.box[0]/4.8}%;top:${h.box[1]/4.2}%;width:${h.box[2]/4.8}%;height:${h.box[3]/4.2}%"></button>`).join('')}</div>
  ${G.flip&&s.f[G.flip]?`<button class="go" id="flip" data-a="flip">시계 돌리기 (지금은 ${s.f.past?'과거':'현재'})</button>`:''}
@@ -376,12 +444,14 @@ function lockView(L){
  else if(L.type==='sw')b=`<div class="dir">${L.labels.map((n,i)=>`<button id="w${i}" data-a="sw" data-v="${i}" aria-pressed="${dir[i]==='1'}" class="${dir[i]==='1'?'on':''}">${n}<small>${dir[i]==='1'?'켜짐':'꺼짐'}</small></button>`).join('')}</div>`;
  else b=`<input id="ans" autocomplete="off" ${L.type==='num'?'inputmode="numeric"':''} maxlength="${L.len+(L.type==='word'?2:0)}" aria-label="${w} ${L.len}자리" placeholder="${w} ${L.len}자리">`;
  return`<div class="lock">${b}<button class="go" id="try" data-a="try">${L.type==='sw'?'작동하기':'자물쇠 열기'}</button></div>`}
+// 따로 그린 확대 그림이 없으면 방 사진에서 그 물건만 크게 보여 준다
+const zoom=h=>{if(!(G.photo||typeof REAL!=='undefined'&&REAL[G.id]))return'';const[x,y,w,v]=h.box,seen=h.id==='door'&&h.lock&&s.f[h.lock.flag],W=seen?330:Math.max(w+24,110),H=Math.min(v+24,W*.72),cx=Math.min(480-W/2,Math.max(W/2,x+w/2)),cy=y+v*(h.id==='crate'?.82:.5);return`<svg viewBox="${cx-W/2} ${Math.max(0,Math.min(420-H,cy-H/2))} ${W} ${H}" role="img" aria-label="${h.n}">${scene(G,s.room,s.f)}</svg>`};
 const toyOf=y=>s.toy[y.flag]??(s.toy[y.flag]=y.init());
 function pop(){
  let b='';if(cur.item){const i=G.items[cur.item];b=`<h2>${i[0]}</h2><div class="pic">${i[1]}</div><p>${i[2]}</p>`}
  else if(cur.logs){const L=logsNow();b=`<h2>모은 기록</h2>${L.map(logHtml).join('')||'<p>아직 없습니다. 자물쇠를 풀 때마다 하나씩 나옵니다.</p>'}`}
  else if(cur.hint){const k=step(),n=s.h[k]||0;b=`<h2>힌트</h2>${G.steps[k].h.slice(0,n).map((t,i)=>`<p><b>${i+1}.</b> ${t}</p>`).join('')}${n<3?`<button class="go" id="more" data-a="more">${n===2?'답까지 보기':'힌트 하나 보기'}</button>`:''}`}
- else{const h=cur.h,L=h.lock,Y=h.toy,pic=h.pic?val(h.pic):'';b=`<h2>${h.n}</h2>${pic?`<div class="pic">${pic}</div>`:''}<p>${val(h.text)}</p>`;
+ else{const h=cur.h,L=h.lock,Y=h.toy,pic=(h.pic?val(h.pic):'')||zoom(h);b=`<h2>${h.n}</h2>${pic?`<div class="pic">${pic}</div>`:''}<p>${val(h.text)}</p>`;
   if(h.turn&&s.f.film)b+=`<button class="go" id="turn" data-a="turn">판 돌리기</button>`;
   if(can(h.act)&&!s.f[h.act.flag])b+=`<button class="go" id="act" data-a="act">${h.act.label}</button>`;
   if(can(Y)&&!s.f[Y.flag])b+=`<div class="toy">${Y.view(toyOf(Y))}</div>${Y.reset?'<button class="lnk" id="redo" data-a="redo">처음 상태로</button>':''}`;
@@ -390,10 +460,10 @@ function pop(){
   b+=`<p class="msg" id="msg" role="status">${esc(msg)}</p>${good?`<div class="got" id="good">${good}</div>`:''}${good&&rec?logHtml(rec,G.logs.indexOf(rec))+muteBtn():''}${h.id==='door'&&s.f['d'+(s.room+1)]&&s.room<G.rooms.length-1?`<button class="go" id="enter" data-a="enter">다음 방으로 가기</button>`:''}`}
  $('d').innerHTML=`<div class="in">${b}<button class="lnk" id="close" data-a="close" style="margin-top:8px">닫기</button></div>`;if(!$('d').open){$('d').showModal();$('d').focus()}}
 const get=x=>{s.f[x.flag]=1;(x.get||[]).forEach(i=>{if(!s.inv.includes(i))s.inv.push(i)});good=x.ok;msg='';rec=(G.logs||[]).find(l=>l.f===x.flag)||null;if(rec&&!x.win)say(rec.x);
- if(x.win){s.v='end';if(G.ends){s.v='tale';s.tale='fin';s.page=0;say(talePage()[1])}s.min=Math.max(1,Math.round((Date.now()-s.t0)/6e4));app.best[G.id]=Math.min(app.best[G.id]||1e9,s.min);$('d').close();scrollTo(0,0)}else pop()};
+ if(x.win){s.v='end';if(G.tale){s.v='tale';s.tale='fin';s.page=0;say(talePage()[1])}s.min=Math.max(1,Math.round((Date.now()-s.t0)/6e4));app.best[G.id]=Math.min(app.best[G.id]||1e9,s.min);$('d').close();scrollTo(0,0)}else pop()};
 const clear=()=>{const L=cur?.h?.lock;dir=L?.type==='sw'?'0'.repeat(L.labels.length):''},show=c=>{cur=c;rec=null;msg=good='';clear();pop()},again=()=>{s=fresh()},refocus=b=>$(b.id)?.focus({preventScroll:true});
 const A={pick(b){G=GAMES.find(q=>q.id===b.dataset.v);app.g=G.id;s=Object.assign(fresh(),app.all[G.id]);scrollTo(0,0)},home(){hush();save();G=null;app.g=null;s=fresh();scrollTo(0,0)},
- start(){s=fresh();s.v='play';s.t0=Date.now();if(G.tale){s.v='tale';s.tale='open';s.page=0;say(talePage()[1])}scrollTo(0,0)},tnext(){if(s.page<G.tale[s.tale].length-1){s.page++;say(talePage()[1])}else A.tskip();scrollTo(0,0)},tskip(){hush();if(s.tale==='open'){s.v='play';s.t0=Date.now()}else s.v='choice';scrollTo(0,0)},
+ start(){s=fresh();s.v='play';s.t0=Date.now();if(G.tale){s.v='tale';s.tale='open';s.page=0;say(talePage()[1])}scrollTo(0,0)},tnext(){if(s.page<G.tale[s.tale].length-1){s.page++;say(talePage()[1])}else A.tskip();scrollTo(0,0)},tskip(){hush();if(s.tale==='open'){s.v='play';s.t0=Date.now()}else s.v=G.ends?'choice':'end';scrollTo(0,0)},
  choose(b){s.end=+b.dataset.v;s.v='end';app.ends[G.id]=[...new Set([...(app.ends[G.id]||[]),s.end])];say(G.ends[s.end].x);scrollTo(0,0)},rechoose(){hush();s.v='choice';scrollTo(0,0)},logs(){show({logs:1})},mute(){app.mute=!app.mute;if(app.mute)hush();else if(s.v==='tale')say(talePage()[1]);else if(s.v==='end')say(G.ends[s.end].x);else if(rec)say(rec.x);if($('d').open)pop()},go(b){s.room=+b.dataset.v;scrollTo(0,0)},flip(){s.f.past=s.f.past?0:1},look(b){show({h:G.hot[s.room].find(h=>h.id===b.dataset.v)})},item(b){show({item:b.dataset.v})},hint(){show({hint:1})},more(){const k=step();s.h[k]=(s.h[k]||0)+1;pop()},show(){s.show=!s.show},
  reset(){if(s.sure){again();return}s.sure=true},again,close(){$('d').close()},turn(){s.turn=(s.turn+1)%4;good='';pop()},act(){get(cur.h.act)},
  dir(b){if(dir.length<cur.h.lock.len)dir+=b.dataset.v;msg='';pop();refocus(b)},undo(){dir=dir.slice(0,-1);pop()},sw(b){const i=+b.dataset.v;dir=[...dir].map((c,j)=>j===i?1-c:c).join('');msg='';pop();refocus(b)},
@@ -404,7 +474,7 @@ const A={pick(b){G=GAMES.find(q=>q.id===b.dataset.v);app.g=G.id;s=Object.assign(
 const act=e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;if(b.dataset.a!=='reset')s.sure=false;A[b.dataset.a](b);draw();save()};
 $('d').addEventListener('close',()=>{if(s.v==='play'&&!$('d').open)hush()});addEventListener('pagehide',hush);document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});TTS?.getVoices();
 $('m').onclick=act;$('d').onclick=e=>{if(e.target===$('d'))$('d').close();else act(e)};$('d').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='ans'&&!e.isComposing){A.try();draw();save()}};
-const load=o=>{if(!o)return;if(o.f&&!o.all)o={g:null,all:o.v==='home'?{}:{g1:o},best:o.v==='end'?{g1:o.min||1}:{}};if(!o.all)return;app={g:o.g,all:o.all,best:o.best||{},ends:o.ends||{},mute:!!o.mute};G=GAMES.find(q=>q.id===app.g)||null;s=G?Object.assign(fresh(),app.all[G.id]):fresh();if(G&&!G.rooms[s.room])s=fresh()};
-try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}
+const load=o=>{if(!o)return;if(o.f&&!o.all)o={g:null,all:o.v==='home'?{}:{g1:o},best:o.v==='end'?{g1:o.min||1}:{}};if(!o.all)return;app={g:o.g,all:o.all,best:o.best||{},ends:o.ends||{},mute:!!o.mute};G=SOLO?GAMES[0]:GAMES.find(q=>q.id===app.g)||null;s=G?Object.assign(fresh(),app.all[G.id]):fresh();if(G&&!G.rooms[s.room])s=fresh()};
+if(SOLO)G=GAMES[0];try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>{save();return app});const boot=d=>{try{load(d)}catch{}draw()};hot?.ready?hot.ready(boot):boot(hot?.data);
 </script></body></html>
